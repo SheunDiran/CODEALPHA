@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
-import { ScreenId, SimulationState } from '../../types/store';
+import { ArrowRight } from 'lucide-react';
+import { ScreenId } from '../../types/store';
 
 interface RegisterScreenProps {
   onRegisterSuccess: (email: string) => void;
   onNavigate: (screen: ScreenId) => void;
-  simulationState: SimulationState;
 }
 
 export const RegisterScreen: React.FC<RegisterScreenProps> = ({
   onRegisterSuccess,
-  onNavigate,
-  simulationState
+  onNavigate
 }) => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -21,7 +19,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onRegisterSuccess(email || 'seun@diranwears.com');
+    onRegisterSuccess(email.trim() || 'seun@diranwears.com');
   };
 
   const handleQuickFill = () => {
@@ -33,24 +31,26 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12 space-y-8">
-      {/* Header */}
+    <div className="max-w-md mx-auto px-5 py-14 sm:py-20 space-y-8">
       <div className="text-center space-y-2">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#4E563E] dark:text-[#9BAA7C]">
-          Atelier Membership
+        <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
+          Client Profile
         </span>
-        <h1 className="text-3xl font-serif text-[#181716] dark:text-white">
-          Create Your Account
+        <h1 className="font-serif text-4xl text-[var(--dw-text)]">
+          Create Account
         </h1>
-        <p className="text-xs text-neutral-500">
-          Join Diran Wears for private drop access, bespoke tailoring consultations, and synchronized wardrobe bags.
+        <p className="text-xs text-[var(--dw-text-muted)]">
+          Save sizing preferences, manage Ikoyi studio pickups, and track every order.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 bg-white dark:bg-[#1A1917] p-6 border border-[#E8E4DA] dark:border-[#2A2724]">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 bg-[var(--dw-surface)] p-6 sm:p-8 border border-[var(--dw-border)]"
+      >
         <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">
+          <div className="space-y-1.5">
+            <label className="text-[11px] uppercase tracking-[0.16em] text-[var(--dw-text-muted)] block">
               First Name
             </label>
             <input
@@ -59,11 +59,11 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Oluwaseun"
               required
-              className="w-full bg-[#FAF7F2] dark:bg-[#121110] border border-[#E8E4DA] dark:border-[#2A2724] px-3 py-2 text-xs text-[#181716] dark:text-white focus:outline-none focus:border-[#4E563E]"
+              className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] px-3 py-2.5 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
             />
           </div>
-          <div className="space-y-1">
-            <label className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">
+          <div className="space-y-1.5">
+            <label className="text-[11px] uppercase tracking-[0.16em] text-[var(--dw-text-muted)] block">
               Last Name
             </label>
             <input
@@ -72,13 +72,13 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Diran"
               required
-              className="w-full bg-[#FAF7F2] dark:bg-[#121110] border border-[#E8E4DA] dark:border-[#2A2724] px-3 py-2 text-xs text-[#181716] dark:text-white focus:outline-none focus:border-[#4E563E]"
+              className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] px-3 py-2.5 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
             />
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">
+        <div className="space-y-1.5">
+          <label className="text-[11px] uppercase tracking-[0.16em] text-[var(--dw-text-muted)] block">
             Email Address
           </label>
           <input
@@ -87,63 +87,62 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seun@diranwears.com"
             required
-            className="w-full bg-[#FAF7F2] dark:bg-[#121110] border border-[#E8E4DA] dark:border-[#2A2724] px-3 py-2 text-xs text-[#181716] dark:text-white focus:outline-none focus:border-[#4E563E]"
+            className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] px-3 py-2.5 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
           />
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">
-            Phone (Nigeria)
+        <div className="space-y-1.5">
+          <label className="text-[11px] uppercase tracking-[0.16em] text-[var(--dw-text-muted)] block">
+            Phone
           </label>
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+234 803 456 7890"
-            className="w-full bg-[#FAF7F2] dark:bg-[#121110] border border-[#E8E4DA] dark:border-[#2A2724] px-3 py-2 text-xs text-[#181716] dark:text-white focus:outline-none focus:border-[#4E563E]"
+            className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] px-3 py-2.5 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
           />
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 block">
+        <div className="space-y-1.5">
+          <label className="text-[11px] uppercase tracking-[0.16em] text-[var(--dw-text-muted)] block">
             Password
           </label>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder="Minimum 8 characters"
             required
-            className="w-full bg-[#FAF7F2] dark:bg-[#121110] border border-[#E8E4DA] dark:border-[#2A2724] px-3 py-2 text-xs text-[#181716] dark:text-white focus:outline-none focus:border-[#4E563E]"
+            className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] px-3 py-2.5 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
           />
         </div>
 
         <button
           type="submit"
-          className="w-full py-3.5 px-4 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-widest font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+          className="w-full py-3.5 px-4 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
         >
-          <span>Create Private Account</span>
+          <span>Create Account</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
 
-        {/* Quick Fill Button */}
         <button
           type="button"
           onClick={handleQuickFill}
-          className="w-full py-2.5 px-3 text-xs border border-dashed border-[#4E563E] text-[#4E563E] dark:text-[#9BAA7C] hover:bg-[#4E563E]/5 flex items-center justify-center gap-1.5 transition-colors font-mono"
+          className="w-full py-2.5 px-3 text-xs border border-dashed border-[var(--dw-border)] text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] hover:border-[var(--dw-accent)] transition-colors"
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Quick-Fill Sample Data</span>
+          Fill Sample Profile
         </button>
       </form>
 
-      <div className="text-center text-xs text-neutral-500">
+      <div className="text-center text-xs text-[var(--dw-text-muted)]">
         Already have an account?{' '}
         <button
+          type="button"
           onClick={() => onNavigate('login')}
-          className="text-[#181716] dark:text-white font-semibold hover:underline"
+          className="text-[var(--dw-text)] font-medium underline underline-offset-4 hover:text-[var(--dw-accent)]"
         >
-          Sign in here &rarr;
+          Sign in
         </button>
       </div>
     </div>

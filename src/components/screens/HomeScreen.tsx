@@ -1,248 +1,316 @@
 import React from 'react';
-import { ArrowRight, Sparkles, Heart, ArrowUpRight } from 'lucide-react';
-import { Product, ScreenId, SimulationState } from '../../types/store';
-import { PRODUCTS, SIGNATURE_LOOK, formatNaira, HERO_CAMPAIGN_IMG, LOOK_EDITORIAL_IMG } from '../../data/mockData';
+import { ArrowRight, Heart } from 'lucide-react';
+import { Product, ScreenId } from '../../types/store';
+import {
+  PRODUCTS,
+  SIGNATURE_LOOK,
+  formatNaira,
+  HERO_CAMPAIGN_IMG,
+  LOOK_EDITORIAL_IMG,
+  EDITORIAL_TAILORING_IMG,
+  PRODUCT_TEE_IMG,
+  PRODUCT_LOAFERS_IMG,
+  PRODUCT_TOTE_IMG
+} from '../../data/mockData';
 
 interface HomeScreenProps {
   onNavigate: (screen: ScreenId) => void;
+  onSelectCategory: (category: string) => void;
   onSelectProduct: (product: Product) => void;
   savedProductIds: string[];
   onToggleSave: (productId: string) => void;
-  simulationState: SimulationState;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
+  onSelectCategory,
   onSelectProduct,
   savedProductIds,
-  onToggleSave,
-  simulationState
+  onToggleSave
 }) => {
-  const isSkeleton = simulationState === 'loading';
-
-  if (isSkeleton) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12 animate-pulse">
-        <div className="h-[460px] bg-neutral-200 dark:bg-neutral-800 rounded-none w-full" />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="space-y-3">
-              <div className="aspect-[3/4] bg-neutral-200 dark:bg-neutral-800" />
-              <div className="h-4 bg-neutral-200 dark:bg-neutral-800 w-3/4" />
-              <div className="h-3 bg-neutral-200 dark:bg-neutral-800 w-1/2" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const handleCategoryClick = (category: string) => {
+    onSelectCategory(category);
+    onNavigate('shop');
+  };
 
   return (
-    <div className="space-y-20 pb-16">
-      {/* Editorial Announcement Bar */}
-      <div className="bg-[#FAF7F2] dark:bg-[#1A1917] border-b border-[#E8E4DA] dark:border-[#2A2724] py-2 px-4 text-center text-[11px] font-mono tracking-widest uppercase text-neutral-600 dark:text-neutral-400">
-        Complimentary express courier across Lagos & Abuja on orders above ₦100,000
-      </div>
+    <div className="bg-[var(--dw-bg)] text-[var(--dw-text)]">
+      {/* 1. Full-Bleed Campaign Hero */}
+      <section className="relative min-h-[78vh] sm:min-h-[84vh] flex items-end bg-[#141312] text-[#F7F4EE] overflow-hidden">
+        <img
+          src={HERO_CAMPAIGN_IMG}
+          alt="Diran Wears Edition 01 Editorial Campaign"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+          loading="eager"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden bg-[#181716] text-white min-h-[520px] lg:min-h-[580px] flex items-end">
-          <img
-            src={HERO_CAMPAIGN_IMG}
-            alt="Diran Wears Editorial Campaign"
-            className="absolute inset-0 w-full h-full object-cover object-top opacity-90 filter contrast-105"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 space-y-4 dw-fade-up">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#D8E0C8]">
+                Edition 01 · Lagos Atelier
+              </p>
+              <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal leading-[0.98] tracking-tight">
+                The Architecture of Linen &amp; Wool
+              </h1>
+              <p className="text-xs sm:text-sm text-[#E4DFD5] max-w-lg leading-relaxed">
+                Unstructured tailoring cut for warm climates, weather-treated cotton outerwear, and hand-lasted leather goods.
+              </p>
+            </div>
 
-          {/* Hero Content */}
-          <div className="relative z-10 p-8 sm:p-12 lg:p-16 max-w-2xl space-y-4">
-            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#D8E0C8]">
-              Atelier Edition 01
-            </span>
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-normal leading-[1.1] tracking-tight">
-              The Architecture of Linen & Wool
-            </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 font-normal leading-relaxed max-w-lg">
-              Structured drape meets breathable West African ease. Sculpted overcoats, forward-pleated trousers, and handmade leather footwear.
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-3">
+            <div className="lg:col-span-4 flex lg:justify-end">
               <button
-                onClick={() => onNavigate('shop')}
-                className="px-6 py-3.5 bg-white text-[#181716] hover:bg-[#FAF7F2] text-xs uppercase tracking-widest font-semibold transition-all flex items-center gap-2"
+                type="button"
+                onClick={() => handleCategoryClick('All')}
+                className="px-7 py-4 bg-[#F7F4EE] text-[#161513] hover:bg-white text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors inline-flex items-center gap-3 group"
               >
-                <span>Explore Wardrobe</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => onNavigate('look')}
-                className="px-6 py-3.5 bg-black/40 border border-white/30 text-white hover:bg-black/60 text-xs uppercase tracking-widest font-semibold transition-all backdrop-blur-sm flex items-center gap-2"
-              >
-                <span>Shop the Look</span>
-                <Sparkles className="w-3.5 h-3.5 text-[#D8E0C8]" />
+                <span>Explore Collection</span>
+                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Drops Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4 pb-4 border-b border-[#E8E4DA] dark:border-[#2A2724]">
+      {/* 2. Asymmetric Curated Collections */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24 space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--dw-border)]">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#4E563E] dark:text-[#9BAA7C]">
-              Wardrobe Essentials
+            <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
+              Departments
             </span>
-            <h3 className="text-2xl sm:text-3xl font-serif text-[#181716] dark:text-white mt-1">
-              Curated New Arrivals
-            </h3>
+            <h2 className="font-serif text-3xl sm:text-4xl mt-1">
+              Curated Wardrobe Lines
+            </h2>
+          </div>
+          <p className="text-xs text-[var(--dw-text-muted)] max-w-sm">
+            Structured around climate-conscious silhouettes, tactile European flax, and everyday utility.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          {/* Primary Asymmetric Anchor Card */}
+          <button
+            type="button"
+            onClick={() => handleCategoryClick('Tailoring')}
+            className="lg:col-span-6 group relative aspect-[4/5] lg:aspect-auto lg:min-h-[540px] overflow-hidden bg-[var(--dw-surface-subtle)] text-left"
+          >
+            <img
+              src={EDITORIAL_TAILORING_IMG}
+              alt="Diran Wears Unstructured Tailoring"
+              className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-700"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 text-[#F7F4EE] flex items-end justify-between">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.24em] text-[#D8E0C8]">
+                  01 · Tailoring
+                </span>
+                <h3 className="font-serif text-2xl sm:text-3xl mt-1">
+                  Linen Blazers &amp; Pleated Trousers
+                </h3>
+              </div>
+              <ArrowRight className="w-5 h-5 shrink-0 transform group-hover:translate-x-1 transition-transform" />
+            </div>
+          </button>
+
+          {/* Secondary Asymmetric Mosaic */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-5 sm:gap-6">
+            {[
+              {
+                category: 'Outerwear',
+                num: '02',
+                title: 'Heritage Trenches',
+                img: LOOK_EDITORIAL_IMG
+              },
+              {
+                category: 'Essentials',
+                num: '03',
+                title: 'Mercerized Tees',
+                img: PRODUCT_TEE_IMG
+              },
+              {
+                category: 'Footwear',
+                num: '04',
+                title: 'Calfskin Loafers',
+                img: PRODUCT_LOAFERS_IMG
+              },
+              {
+                category: 'Accessories',
+                num: '05',
+                title: 'Leather Totes',
+                img: PRODUCT_TOTE_IMG
+              }
+            ].map((col) => (
+              <button
+                key={col.category}
+                type="button"
+                onClick={() => handleCategoryClick(col.category)}
+                className="group relative aspect-[3/4] overflow-hidden bg-[var(--dw-surface-subtle)] text-left"
+              >
+                <img
+                  src={col.img}
+                  alt={col.title}
+                  className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-700"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 text-[#F7F4EE]">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#D8E0C8]">
+                    {col.num} · {col.category}
+                  </span>
+                  <h3 className="font-serif text-lg sm:text-xl mt-0.5 leading-snug">
+                    {col.title}
+                  </h3>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Featured Pieces */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24 space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--dw-border)]">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
+              Season Release
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl mt-1">
+              Featured Wardrobe Pieces
+            </h2>
           </div>
           <button
-            onClick={() => onNavigate('shop')}
-            className="text-xs uppercase tracking-widest font-semibold text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white flex items-center gap-1.5"
+            type="button"
+            onClick={() => handleCategoryClick('All')}
+            className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors inline-flex items-center gap-2 self-start sm:self-auto"
           >
-            <span>View All ({PRODUCTS.length})</span>
+            <span>View Full Catalog ({PRODUCTS.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* 3-Column Product Grid adhering to §2.A of E-commerce guidelines */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {PRODUCTS.slice(0, 3).map((product) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+          {PRODUCTS.map((product) => {
             const isSaved = savedProductIds.includes(product.id);
             return (
-              <div
-                key={product.id}
-                className="group flex flex-col bg-white dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] overflow-hidden transition-all hover:border-[#4E563E] dark:hover:border-[#9BAA7C]"
-              >
-                {/* Product Image Slot with Fallback Container */}
+              <article key={product.id} className="group flex flex-col">
                 <div
                   onClick={() => onSelectProduct(product)}
-                  className="relative aspect-[3/4] bg-[#FAF7F2] dark:bg-[#121110] overflow-hidden cursor-pointer"
+                  className="relative aspect-[3/4] bg-[var(--dw-surface-subtle)] overflow-hidden cursor-pointer"
                 >
                   <img
                     src={product.images[0]?.url}
                     alt={product.images[0]?.alt || product.name}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
                     loading="lazy"
                   />
-                  {/* Save / Wishlist Action */}
+
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onToggleSave(product.id);
                     }}
-                    aria-label={isSaved ? 'Remove from saved' : 'Save for later'}
-                    className={`absolute top-3 right-3 p-2 rounded-full transition-colors ${
+                    aria-label={isSaved ? 'Remove from saved pieces' : 'Save piece'}
+                    className={`absolute top-3 right-3 w-10 h-10 flex items-center justify-center transition-colors ${
                       isSaved
-                        ? 'bg-[#4E563E] text-white'
-                        : 'bg-white/80 dark:bg-black/60 text-neutral-700 dark:text-neutral-200 hover:text-black dark:hover:text-white'
+                        ? 'bg-[var(--dw-accent)] text-[var(--dw-accent-ink)]'
+                        : 'bg-[var(--dw-bg)]/85 text-[var(--dw-text)] hover:bg-[var(--dw-bg)]'
                     }`}
                   >
-                    <Heart className="w-4 h-4 fill-current" />
+                    <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : 'stroke-[1.6]'}`} />
                   </button>
-
-                  {/* Kicker badge */}
-                  {product.isNewArrival && (
-                    <div className="absolute bottom-3 left-3 px-2 py-0.5 bg-[#181716]/80 text-[#FAF7F2] text-[10px] font-mono uppercase tracking-wider backdrop-blur-sm">
-                      New Arrival
-                    </div>
-                  )}
                 </div>
 
-                {/* Clean Metadata (Zero-Pill discipline) */}
-                <div className="p-5 flex flex-col justify-between flex-1 space-y-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-[11px] text-neutral-500 uppercase tracking-wider">
-                      <span>{product.category}</span>
-                      <span>·</span>
-                      <span>{product.variants.length} Variants</span>
-                    </div>
+                <div className="pt-4 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)]">
+                    <span>{product.category}</span>
+                    {product.isCustomizable && (
+                      <span className="text-[var(--dw-accent)]">Personalizable</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-4">
                     <button
+                      type="button"
                       onClick={() => onSelectProduct(product)}
-                      className="text-left font-serif text-lg text-[#181716] dark:text-[#FAF7F2] hover:text-[#4E563E] dark:hover:text-[#9BAA7C] transition-colors mt-1 line-clamp-1"
+                      className="text-left font-serif text-xl text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors leading-snug"
                     >
                       {product.name}
                     </button>
-                    <p className="text-xs text-neutral-500 line-clamp-2 mt-1">
-                      {product.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E8E4DA]/60 dark:border-[#2A2724]/60">
-                    <span className="text-sm font-mono font-medium text-[#181716] dark:text-[#FAF7F2] tabular-nums">
+                    <span className="text-sm font-medium tabular-nums shrink-0 text-[var(--dw-text)]">
                       {formatNaira(product.basePriceKobo)}
                     </span>
-                    <button
-                      onClick={() => onSelectProduct(product)}
-                      className="text-xs uppercase tracking-wider font-semibold text-[#4E563E] dark:text-[#9BAA7C] hover:underline"
-                    >
-                      View Piece &rarr;
-                    </button>
                   </div>
+
+                  <p className="text-xs text-[var(--dw-text-muted)] line-clamp-1">
+                    {product.subtitle}
+                  </p>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       </section>
 
-      {/* Signature Feature: Shop the Look Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#FAF7F2] dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] p-8 sm:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 relative aspect-[3/4] overflow-hidden bg-neutral-900">
+      {/* 4. Signature Editorial: Shop the Look */}
+      <section className="border-y border-[var(--dw-border)] bg-[var(--dw-surface)]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 aspect-[3/4] bg-[var(--dw-surface-subtle)] overflow-hidden">
               <img
                 src={LOOK_EDITORIAL_IMG}
-                alt="Signature Look 01 Editorial Ensemble"
-                className="w-full h-full object-cover"
+                alt="The Lagos Atelier Ensemble editorial look"
+                className="w-full h-full object-cover object-top"
                 loading="lazy"
               />
-              <div className="absolute top-4 left-4 px-2.5 py-1 bg-black/60 text-white text-[10px] font-mono uppercase tracking-widest backdrop-blur-md">
-                Signature Feature
-              </div>
             </div>
 
-            <div className="lg:col-span-7 space-y-6 lg:pl-6">
-              <div className="space-y-2">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#4E563E] dark:text-[#9BAA7C]">
-                  Curated Outfit Experience
+            <div className="lg:col-span-6 space-y-7">
+              <div className="space-y-3">
+                <span className="text-[11px] uppercase tracking-[0.26em] text-[var(--dw-accent)]">
+                  Editorial Ensemble · Look 01
                 </span>
-                <h3 className="text-2xl sm:text-4xl font-serif text-[#181716] dark:text-white">
-                  Shop the Look: The Lagos Atelier Ensemble
-                </h3>
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Experience our signature interaction. Inspect the layered trench overcoat, wide-leg pleated trousers, and penny loafers in one editorial view. Customize sizes for each piece, remove or add components, and add the full styled ensemble to your bag in one click.
+                <h2 className="font-serif text-3xl sm:text-5xl leading-[1.06]">
+                  The Lagos Atelier Ensemble
+                </h2>
+                <p className="text-sm text-[var(--dw-text-muted)] leading-relaxed max-w-lg">
+                  {SIGNATURE_LOOK.description} Select sizes for each garment individually or bundle the complete three-piece silhouette in one step.
                 </p>
               </div>
 
-              {/* Pieces Included Preview */}
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                {SIGNATURE_LOOK.pieces.map((piece) => (
-                  <div key={piece.id} className="p-3 bg-white dark:bg-[#141312] border border-[#E8E4DA] dark:border-[#2A2724] text-xs">
-                    <div className="text-[10px] text-neutral-400 uppercase tracking-wider font-mono">
-                      {piece.product.category}
+              <div className="divide-y divide-[var(--dw-border)] border-y border-[var(--dw-border)]">
+                {SIGNATURE_LOOK.pieces.map((piece, idx) => (
+                  <div key={piece.id} className="py-3.5 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-4">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--dw-text-muted)] tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span className="font-serif text-base text-[var(--dw-text)]">
+                        {piece.product.name}
+                      </span>
                     </div>
-                    <div className="font-serif text-xs truncate mt-0.5 text-[#181716] dark:text-white">
-                      {piece.product.name}
-                    </div>
-                    <div className="text-[11px] font-mono mt-1 text-[#4E563E] dark:text-[#9BAA7C]">
+                    <span className="tabular-nums font-medium text-[var(--dw-text-muted)]">
                       {formatNaira(piece.product.basePriceKobo)}
-                    </div>
+                    </span>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-6 pt-1">
                 <button
+                  type="button"
                   onClick={() => onNavigate('look')}
-                  className="px-6 py-3.5 bg-[#4E563E] text-white hover:bg-[#3E4531] text-xs uppercase tracking-widest font-semibold transition-all flex items-center gap-2"
+                  className="px-7 py-4 bg-[var(--dw-accent)] text-[var(--dw-accent-ink)] hover:bg-[var(--dw-accent-hover)] text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors inline-flex items-center gap-3"
                 >
-                  <span>Customize & Shop This Look</span>
+                  <span>Shop the Look</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <span className="text-xs text-neutral-500 font-mono">
-                  Full Bundle Total: ₦285,000
+                <span className="text-xs text-[var(--dw-text-muted)] tabular-nums">
+                  Complete Ensemble · ₦285,000
                 </span>
               </div>
             </div>
@@ -250,34 +318,94 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Craftsmanship & Editorial Story */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border-t border-[#E8E4DA] dark:border-[#2A2724] pt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-neutral-600 dark:text-neutral-400">
-          <div className="space-y-2">
-            <span className="font-mono text-[#4E563E] dark:text-[#9BAA7C] uppercase tracking-wider font-semibold">
-              01. Natural Materials
+      {/* 5. Atelier Custom Tee Studio Spotlight */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1 space-y-6">
+            <span className="text-[11px] uppercase tracking-[0.26em] text-[var(--dw-accent)]">
+              Bespoke Personalization
             </span>
-            <h4 className="font-serif text-base text-[#181716] dark:text-white">Normandy Flax & Tropical Wool</h4>
+            <h2 className="font-serif text-3xl sm:text-5xl leading-[1.06]">
+              Atelier Custom Tee Studio
+            </h2>
+            <p className="text-sm text-[var(--dw-text-muted)] leading-relaxed max-w-lg">
+              Cut from 260 GSM double-mercerized cotton with an architectural boxy drape. Choose your colorway, place subtle tonal monogramming or bold back typography, and preview your piece live before adding it to your bag.
+            </p>
+            <div className="grid grid-cols-3 gap-4 py-4 border-y border-[var(--dw-border)] text-xs">
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)]">
+                  Fabric Weight
+                </span>
+                <span className="mt-1 block font-medium">260 GSM Cotton</span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)]">
+                  Colorways
+                </span>
+                <span className="mt-1 block font-medium">Chalk, Olive, Ink</span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)]">
+                  Base Piece
+                </span>
+                <span className="mt-1 block font-medium tabular-nums">₦26,000</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('custom')}
+              className="px-7 py-4 bg-[var(--dw-text)] text-[var(--dw-bg)] hover:opacity-90 text-[11px] uppercase tracking-[0.22em] font-semibold transition-opacity inline-flex items-center gap-3"
+            >
+              <span>Open Custom Tee Studio</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="lg:col-span-6 order-1 lg:order-2 aspect-[3/4] bg-[var(--dw-surface-subtle)] overflow-hidden">
+            <img
+              src={PRODUCT_TEE_IMG}
+              alt="Mercerized Heavyweight Essential Tee from Atelier Custom Studio"
+              className="w-full h-full object-cover object-center"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Brand Craft & Ikoyi Atelier Standards */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-4 pb-8">
+        <div className="border-t border-[var(--dw-border)] pt-12 grid grid-cols-1 md:grid-cols-3 gap-10 text-xs text-[var(--dw-text-muted)]">
+          <div className="space-y-2">
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--dw-accent)] font-semibold">
+              01 · Climate-First Textiles
+            </span>
+            <h3 className="font-serif text-xl text-[var(--dw-text)]">
+              Normandy Flax &amp; Tropical Wool
+            </h3>
             <p className="leading-relaxed">
-              Every yard of linen is spun from certified European flax, breathing freely under high heat and gaining softness with each cleaning cycle.
+              Natural long-staple yarns selected for coastal humidity—breathable weave structure with crisp architectural recovery.
             </p>
           </div>
           <div className="space-y-2">
-            <span className="font-mono text-[#4E563E] dark:text-[#9BAA7C] uppercase tracking-wider font-semibold">
-              02. Architectural Fit
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--dw-accent)] font-semibold">
+              02 · Ikoyi Showroom Pickup
             </span>
-            <h4 className="font-serif text-base text-[#181716] dark:text-white">Cut for Natural Motion</h4>
+            <h3 className="font-serif text-xl text-[var(--dw-text)]">
+              Complimentary Fittings in Lagos
+            </h3>
             <p className="leading-relaxed">
-              Forward pleats, unstructured shoulders, and dropped chest lines deliver sculptural authority without stiff, uncomfortable padding.
+              Collect orders directly from our Alexander Avenue atelier or request priority same-week courier dispatch across Lagos and Abuja.
             </p>
           </div>
           <div className="space-y-2">
-            <span className="font-mono text-[#4E563E] dark:text-[#9BAA7C] uppercase tracking-wider font-semibold">
-              03. Transparent Commerce
+            <span className="text-[10px] uppercase tracking-[0.22em] text-[var(--dw-accent)] font-semibold">
+              03 · Small-Batch Production
             </span>
-            <h4 className="font-serif text-base text-[#181716] dark:text-white">Integrity at Checkout</h4>
+            <h3 className="font-serif text-xl text-[var(--dw-text)]">
+              Transparent Nigerian Pricing
+            </h3>
             <p className="leading-relaxed">
-              Live inventory reservation prevents phantom sales, minor-unit currency precision protects order totals, and demo payment modes simulate real workflows safely.
+              Numbered runs crafted without artificial markdown cycles, with clear Naira pricing and complimentary express courier above ₦100,000.
             </p>
           </div>
         </div>

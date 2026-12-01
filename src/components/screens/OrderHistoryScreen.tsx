@@ -1,133 +1,114 @@
 import React from 'react';
-import { Package, Clock, ChevronRight, CheckCircle2, ArrowRight } from 'lucide-react';
-import { Order, ScreenId, SimulationState } from '../../types/store';
+import { Package, ChevronRight, ArrowRight } from 'lucide-react';
+import { Order, ScreenId } from '../../types/store';
 import { formatNaira } from '../../data/mockData';
 
 interface OrderHistoryScreenProps {
   orders: Order[];
   onSelectOrder: (order: Order) => void;
   onNavigate: (screen: ScreenId) => void;
-  simulationState: SimulationState;
 }
 
 export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   orders,
   onSelectOrder,
-  onNavigate,
-  simulationState
+  onNavigate
 }) => {
-  const isSimulatedEmpty = simulationState === 'empty' || orders.length === 0;
-
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
-      {/* Header */}
-      <div className="space-y-1 border-b border-[#E8E4DA] dark:border-[#2A2724] pb-4">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#4E563E] dark:text-[#9BAA7C]">
+    <div className="max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+      <div className="space-y-2 border-b border-[var(--dw-border)] pb-6">
+        <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
           Client Wardrobe
         </span>
-        <h1 className="text-3xl font-serif text-[#181716] dark:text-white">
-          Order History & Tracking
+        <h1 className="font-serif text-4xl sm:text-5xl text-[var(--dw-text)]">
+          Order History
         </h1>
-        <p className="text-xs text-neutral-500">
-          Review your previous acquisitions, view fulfillment progress, and download immutable purchase invoices.
+        <p className="text-xs text-[var(--dw-text-muted)]">
+          Review previous selections, studio pickup records, and itemized receipts.
         </p>
       </div>
 
-      {isSimulatedEmpty ? (
-        <div className="py-20 text-center space-y-4 border border-dashed border-[#E8E4DA] dark:border-[#2A2724] p-8 max-w-xl mx-auto">
-          <Package className="w-10 h-10 mx-auto text-neutral-300 dark:text-neutral-700 stroke-1" />
-          <span className="font-serif italic text-2xl text-neutral-700 dark:text-neutral-300 block">
-            No orders found in your account
-          </span>
-          <p className="text-xs text-neutral-500 leading-relaxed">
-            When you complete an order, its complete receipt snapshot and courier tracking will appear here.
+      {orders.length === 0 ? (
+        <div className="py-20 text-center space-y-5 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8 max-w-xl mx-auto">
+          <Package className="w-9 h-9 mx-auto text-[var(--dw-text-muted)] stroke-[1.3]" />
+          <p className="font-serif italic text-3xl text-[var(--dw-text)]">
+            No orders recorded yet
+          </p>
+          <p className="text-xs text-[var(--dw-text-muted)] leading-relaxed max-w-sm mx-auto">
+            Completed orders will appear here with itemized garment details and fulfillment status.
           </p>
           <button
+            type="button"
             onClick={() => onNavigate('shop')}
-            className="px-6 py-3 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2"
+            className="px-6 py-3.5 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold inline-flex items-center gap-2 hover:opacity-90"
           >
-            <span>Explore The Collections</span>
+            <span>Explore Collection</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => {
-            const isDelivered = order.status === 'delivered';
-            const isProcessing = order.status === 'processing';
+          {orders.map((order) => (
+            <button
+              key={order.id}
+              type="button"
+              onClick={() => {
+                onSelectOrder(order);
+                onNavigate('order-detail');
+              }}
+              className="w-full text-left p-5 sm:p-6 bg-[var(--dw-surface)] border border-[var(--dw-border)] hover:border-[var(--dw-accent)] transition-colors space-y-4 block"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--dw-border)]">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold tabular-nums text-[var(--dw-text)]">
+                    {order.orderReference}
+                  </span>
+                  <span className="text-xs text-[var(--dw-text-muted)]">
+                    · {order.createdAt}
+                  </span>
+                </div>
 
-            return (
-              <div
-                key={order.id}
-                onClick={() => {
-                  onSelectOrder(order);
-                  onNavigate('order-detail');
-                }}
-                className="p-5 bg-white dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] hover:border-[#4E563E] dark:hover:border-[#9BAA7C] transition-all cursor-pointer space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E8E4DA]/60 dark:border-[#2A2724]/60">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm font-bold text-[#181716] dark:text-white">
-                      {order.orderReference}
-                    </span>
-                    <span className="text-xs text-neutral-400 font-mono">
-                      · {order.createdAt}
-                    </span>
+                <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-[var(--dw-accent)]">
+                  {order.status}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="flex -space-x-2.5 overflow-hidden">
+                    {order.items.slice(0, 3).map((item) => (
+                      <div
+                        key={item.id}
+                        className="w-12 h-16 bg-[var(--dw-surface-subtle)] border-2 border-[var(--dw-surface)] overflow-hidden"
+                      >
+                        <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
+                      </div>
+                    ))}
                   </div>
-
-                  {/* Status chip */}
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[11px] font-mono uppercase px-2.5 py-0.5 rounded ${
-                        isDelivered
-                          ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : isProcessing
-                          ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                          : 'bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200'
-                      }`}
-                    >
-                      {order.status}
+                  <div className="text-xs text-[var(--dw-text-muted)]">
+                    <span className="text-[var(--dw-text)] font-medium">
+                      {order.itemCount} {order.itemCount === 1 ? 'Piece' : 'Pieces'}
+                    </span>
+                    <span className="block text-[11px] truncate max-w-xs mt-0.5">
+                      {order.items.map((i) => i.productName).join(', ')}
                     </span>
                   </div>
                 </div>
 
-                {/* Items preview */}
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex -space-x-3 overflow-hidden">
-                      {order.items.slice(0, 3).map((item) => (
-                        <div
-                          key={item.id}
-                          className="w-12 h-14 bg-neutral-100 dark:bg-neutral-800 border-2 border-white dark:border-[#1A1917] overflow-hidden"
-                        >
-                          <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                    <div className="text-xs text-neutral-600 dark:text-neutral-400">
-                      <span>{order.itemCount} {order.itemCount === 1 ? 'Piece' : 'Pieces'}</span>
-                      <span className="block text-[11px] text-neutral-400 truncate max-w-xs">
-                        {order.items.map((i) => i.productName).join(', ')}
-                      </span>
-                    </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <span className="text-[10px] text-[var(--dw-text-muted)] uppercase tracking-[0.16em] block">
+                      Total
+                    </span>
+                    <span className="text-base font-medium text-[var(--dw-text)] tabular-nums">
+                      {formatNaira(order.totalKobo)}
+                    </span>
                   </div>
-
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <span className="text-[10px] text-neutral-400 uppercase font-mono block">
-                        Total Settled
-                      </span>
-                      <span className="text-base font-mono font-semibold text-[#181716] dark:text-white tabular-nums">
-                        {formatNaira(order.totalKobo)}
-                      </span>
-                    </div>
-
-                    <ChevronRight className="w-4 h-4 text-neutral-400" />
-                  </div>
+                  <ChevronRight className="w-4 h-4 text-[var(--dw-text-muted)]" />
                 </div>
               </div>
-            );
-          })}
+            </button>
+          ))}
         </div>
       )}
     </div>

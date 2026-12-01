@@ -1,280 +1,258 @@
-import React, { useState } from 'react';
-import { Search, Heart, ShoppingBag, User, Menu, X, Sparkles, Download, Play, Compass, ArrowRight } from 'lucide-react';
-import { ScreenId } from '../types/store';
-import { PWAInstallButton } from './PWAInstallButton';
+import React, { useState, useEffect } from 'react';
+import { Sun, Moon, Menu, X, ArrowRight } from 'lucide-react';
+import { ScreenId, ThemeMode } from '../types/store';
 
 interface HeaderProps {
   currentScreen: ScreenId;
   onNavigate: (screen: ScreenId) => void;
+  onSelectCategory?: (category: string) => void;
   cartCount: number;
   savedCount: number;
   onOpenBag: () => void;
   isLoggedIn: boolean;
-  onReplayIntro?: () => void;
+  themeMode: ThemeMode;
+  onToggleTheme: () => void;
+  onReplayIntro: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentScreen,
   onNavigate,
+  onSelectCategory,
   cartCount,
   savedCount,
   onOpenBag,
   isLoggedIn,
+  themeMode,
+  onToggleTheme,
   onReplayIntro
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const handleNavClick = (screen: ScreenId) => {
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Lock body scroll while editorial menu drawer is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
+
+  const handleNav = (screen: ScreenId) => {
+    setMenuOpen(false);
     onNavigate(screen);
-    setMobileMenuOpen(false);
+  };
+
+  const handleCategoryJump = (category: string) => {
+    setMenuOpen(false);
+    if (onSelectCategory) {
+      onSelectCategory(category);
+    }
+    onNavigate('shop');
   };
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 dark:bg-[#141312]/95 backdrop-blur-md border-b border-[#E8E4DA] dark:border-[#2A2724] transition-colors w-full overflow-hidden">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-6">
-          {/* Zone 1: Single text element wordmark */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => handleNavClick('home')}
-              className="text-lg sm:text-2xl font-serif tracking-[0.18em] sm:tracking-[0.2em] uppercase text-[#181716] dark:text-[#F5F2EB] hover:opacity-80 transition-opacity whitespace-nowrap text-left"
-            >
-              DIRAN WEARS
-            </button>
-          </div>
+      {/* Strictly 3 items ONLY: DIRAN WEARS logo, light/dark theme toggle icon, hamburger menu icon */}
+      <header
+        className={`sticky top-0 z-40 w-full transition-colors duration-300 ${
+          scrolled
+            ? 'bg-[var(--dw-bg)]/90 backdrop-blur-md border-b border-[var(--dw-border)]'
+            : 'bg-[var(--dw-bg)]/95 border-b border-[var(--dw-border)]/70'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between">
+          {/* 1. DIRAN WEARS branding/logo */}
+          <button
+            type="button"
+            onClick={() => handleNav('home')}
+            className="font-serif text-xl sm:text-2xl tracking-[0.22em] uppercase text-[var(--dw-text)] hover:opacity-75 transition-opacity whitespace-nowrap text-left"
+          >
+            DIRAN WEARS
+          </button>
 
-          {/* Zone 2: Desktop 4-5 single-line clean text nav links */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-xs uppercase tracking-widest font-medium text-neutral-600 dark:text-neutral-400">
+          {/* 2 & 3. Theme Toggle Icon + Hamburger Menu Icon */}
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
-              onClick={() => handleNavClick('shop')}
-              className={`hover:text-[#181716] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                currentScreen === 'shop' ? 'text-[#181716] dark:text-white border-b border-[#181716] dark:border-white pb-0.5' : ''
-              }`}
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2.5 text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
             >
-              Collections
-            </button>
-            <button
-              onClick={() => handleNavClick('look')}
-              className={`hover:text-[#181716] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${
-                currentScreen === 'look' ? 'text-[#181716] dark:text-white border-b border-[#181716] dark:border-white pb-0.5' : ''
-              }`}
-            >
-              <span>Shop the Look</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4E563E]" />
-            </button>
-            <button
-              onClick={() => handleNavClick('shop')}
-              className="hover:text-[#181716] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Tailoring
-            </button>
-            <button
-              onClick={() => handleNavClick('welcome')}
-              className={`hover:text-[#181716] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 ${
-                currentScreen === 'welcome' ? 'text-[#181716] dark:text-white border-b border-[#181716] dark:border-white pb-0.5' : ''
-              }`}
-            >
-              Atelier
-            </button>
-          </nav>
-
-          {/* Zone 3: Primary action & customer controls */}
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            {/* PWA Install Button */}
-            <PWAInstallButton variant="compact" />
-
-            {/* Replay Intro Animation Button (Desktop) */}
-            {onReplayIntro && (
-              <button
-                onClick={onReplayIntro}
-                title="Replay Brand Intro Splash"
-                className="hidden lg:flex items-center gap-1 px-2 py-1 text-[11px] font-mono text-neutral-500 hover:text-black dark:hover:text-white transition-colors"
-              >
-                <Play className="w-3 h-3 text-[#4E563E] dark:text-[#9BAA7C]" />
-                <span>Intro</span>
-              </button>
-            )}
-
-            {/* Search Trigger */}
-            <button
-              onClick={() => handleNavClick('shop')}
-              aria-label="Search catalog"
-              className="p-1.5 text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
-            {/* Saved / Wishlist */}
-            <button
-              onClick={() => handleNavClick('saved')}
-              aria-label={`Saved items: ${savedCount}`}
-              className="relative p-1.5 text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors"
-            >
-              <Heart className="w-4 h-4" />
-              {savedCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#4E563E] text-white text-[10px] font-mono flex items-center justify-center">
-                  {savedCount}
-                </span>
+              {themeMode === 'dark' ? (
+                <Sun className="w-[18px] h-[18px] stroke-[1.6]" />
+              ) : (
+                <Moon className="w-[18px] h-[18px] stroke-[1.6]" />
               )}
             </button>
 
-            {/* Bag Button */}
             <button
-              onClick={onOpenBag}
-              aria-label={`Shopping bag: ${cartCount} items`}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#181716] text-[#FAF7F2] dark:bg-[#FAF7F2] dark:text-[#181716] hover:opacity-90 transition-opacity"
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              className="p-2.5 text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span className="text-xs font-mono font-medium">{cartCount}</span>
-            </button>
-
-            {/* Mobile Hamburger Toggle Button */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white rounded"
-              aria-label="Open mobile navigation menu"
-            >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5 stroke-[1.6]" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Touch-Friendly Slide-Over Mobile Drawer (Zero Horizontal Scrolling!) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 md:hidden">
-          <div className="w-[85%] max-w-[320px] bg-[#FAF7F2] dark:bg-[#141312] text-[#181716] dark:text-[#E8E4DA] h-full shadow-2xl flex flex-col justify-between border-l border-[#E8E4DA] dark:border-[#2A2724] animate-in slide-in-from-right duration-300">
-            {/* Drawer Top Header */}
-            <div className="px-5 py-4 border-b border-[#E8E4DA] dark:border-[#2A2724] flex items-center justify-between bg-white dark:bg-[#1A1917]">
-              <div>
-                <span className="font-serif tracking-widest text-base uppercase font-bold text-[#181716] dark:text-white block">
-                  DIRAN WEARS
-                </span>
-                <span className="text-[10px] font-mono text-[#4E563E] dark:text-[#9BAA7C]">
-                  Mobile Application Menu
-                </span>
-              </div>
+      {/* Editorial Navigation Drawer (Desktop & Mobile) */}
+      {menuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Store Navigation"
+          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px] transition-opacity"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[var(--dw-bg)] text-[var(--dw-text)] h-full border-l border-[var(--dw-border)] flex flex-col justify-between shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="px-6 sm:px-8 h-16 border-b border-[var(--dw-border)] flex items-center justify-between">
+              <span className="font-serif text-lg tracking-[0.22em] uppercase">
+                DIRAN WEARS
+              </span>
               <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 text-neutral-500 hover:text-black dark:hover:text-white rounded"
-                aria-label="Close menu"
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="p-2 text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 stroke-[1.6]" />
               </button>
             </div>
 
-            {/* Drawer Nav Links */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-6">
-              {/* Primary Navigation */}
-              <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block pb-1">
-                  Storefront Navigation
-                </span>
+            {/* Organized Navigation Links */}
+            <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-8 space-y-10">
+              {/* Primary Destinations */}
+              <nav aria-label="Main Menu" className="space-y-4">
+                <div className="text-[11px] uppercase tracking-[0.22em] text-[var(--dw-text-muted)]">
+                  Explore
+                </div>
+                <ul className="space-y-3">
+                  {[
+                    { id: 'home' as ScreenId, label: 'Home' },
+                    { id: 'shop' as ScreenId, label: 'Shop All' },
+                    { id: 'look' as ScreenId, label: 'Shop the Look' },
+                    { id: 'custom' as ScreenId, label: 'Custom Tee Studio' }
+                  ].map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleNav(item.id)}
+                        className={`w-full flex items-center justify-between py-1 font-serif text-2xl sm:text-3xl transition-colors text-left ${
+                          currentScreen === item.id
+                            ? 'text-[var(--dw-accent)] italic'
+                            : 'text-[var(--dw-text)] hover:text-[var(--dw-accent)]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <ArrowRight className="w-4 h-4 opacity-40" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
 
-                <button
-                  onClick={() => handleNavClick('home')}
-                  className={`w-full flex items-center justify-between py-2 text-sm uppercase tracking-wider font-medium text-left ${
-                    currentScreen === 'home' ? 'text-[#4E563E] dark:text-[#9BAA7C] font-semibold' : 'text-neutral-800 dark:text-neutral-200'
-                  }`}
-                >
-                  <span>Home</span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-40" />
-                </button>
-
-                <button
-                  onClick={() => handleNavClick('shop')}
-                  className={`w-full flex items-center justify-between py-2 text-sm uppercase tracking-wider font-medium text-left ${
-                    currentScreen === 'shop' ? 'text-[#4E563E] dark:text-[#9BAA7C] font-semibold' : 'text-neutral-800 dark:text-neutral-200'
-                  }`}
-                >
-                  <span>Shop Collections</span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-40" />
-                </button>
-
-                <button
-                  onClick={() => handleNavClick('look')}
-                  className={`w-full flex items-center justify-between py-2.5 px-3 rounded bg-[#4E563E]/10 text-sm uppercase tracking-wider font-semibold text-left text-[#4E563E] dark:text-[#9BAA7C]`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#4E563E] dark:text-[#9BAA7C]" />
-                    <span>Shop the Look</span>
-                  </div>
-                  <span className="text-[9px] font-mono bg-[#4E563E] text-white px-1.5 py-0.5 rounded">
-                    SIGNATURE
-                  </span>
-                </button>
+              {/* Collections */}
+              <div className="space-y-3 pt-6 border-t border-[var(--dw-border)]">
+                <div className="text-[11px] uppercase tracking-[0.22em] text-[var(--dw-text-muted)]">
+                  Collections
+                </div>
+                <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm">
+                  {['Tailoring', 'Outerwear', 'Footwear', 'Essentials', 'Accessories'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => handleCategoryJump(cat)}
+                      className="text-left text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Personal & Account Section */}
-              <div className="space-y-2 pt-2 border-t border-[#E8E4DA] dark:border-[#2A2724]">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block pb-1">
-                  Personal Wardrobe
-                </span>
-
-                <button
-                  onClick={() => handleNavClick('saved')}
-                  className="w-full flex items-center justify-between py-2 text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300"
-                >
-                  <div className="flex items-center gap-2">
-                    <Heart className="w-3.5 h-3.5" />
-                    <span>Saved Pieces</span>
-                  </div>
-                  <span className="font-mono text-xs">{savedCount}</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenBag();
-                  }}
-                  className="w-full flex items-center justify-between py-2 text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300"
-                >
-                  <div className="flex items-center gap-2">
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Shopping Bag</span>
-                  </div>
-                  <span className="font-mono text-xs">{cartCount}</span>
-                </button>
-
-                <button
-                  onClick={() => handleNavClick(isLoggedIn ? 'orders' : 'login')}
-                  className="w-full flex items-center justify-between py-2 text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300"
-                >
-                  <div className="flex items-center gap-2">
-                    <User className="w-3.5 h-3.5" />
-                    <span>{isLoggedIn ? 'Order History & Tracking' : 'Sign In / Register'}</span>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-40" />
-                </button>
-              </div>
-
-              {/* App Specials: Replay Intro & PWA */}
-              <div className="space-y-3 pt-2 border-t border-[#E8E4DA] dark:border-[#2A2724]">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">
-                  App Actions
-                </span>
-
-                {onReplayIntro && (
+              {/* Client Wardrobe & Bag */}
+              <div className="space-y-3 pt-6 border-t border-[var(--dw-border)]">
+                <div className="text-[11px] uppercase tracking-[0.22em] text-[var(--dw-text-muted)]">
+                  Client Wardrobe
+                </div>
+                <div className="space-y-3 text-sm">
                   <button
+                    type="button"
                     onClick={() => {
-                      setMobileMenuOpen(false);
-                      onReplayIntro();
+                      setMenuOpen(false);
+                      onOpenBag();
                     }}
-                    className="w-full py-2.5 px-3 border border-[#E8E4DA] dark:border-[#2A2724] text-xs font-mono text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-2 hover:bg-black/5 dark:hover:bg-white/5"
+                    className="w-full flex items-center justify-between py-1 text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
                   >
-                    <Play className="w-3.5 h-3.5 text-[#4E563E] dark:text-[#9BAA7C]" />
-                    <span>Replay Brand Intro Splash</span>
+                    <span>Shopping Bag</span>
+                    <span className="tabular-nums text-xs text-[var(--dw-text-muted)]">
+                      {cartCount} {cartCount === 1 ? 'item' : 'items'}
+                    </span>
                   </button>
-                )}
 
-                <PWAInstallButton variant="full" />
+                  <button
+                    type="button"
+                    onClick={() => handleNav('saved')}
+                    className="w-full flex items-center justify-between py-1 text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
+                  >
+                    <span>Saved Pieces</span>
+                    <span className="tabular-nums text-xs text-[var(--dw-text-muted)]">
+                      {savedCount}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleNav(isLoggedIn ? 'orders' : 'login')}
+                    className="w-full flex items-center justify-between py-1 text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors"
+                  >
+                    <span>{isLoggedIn ? 'Order History' : 'Sign In / Register'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 opacity-40" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Campaign Intro Replay */}
+              <div className="pt-6 border-t border-[var(--dw-border)] flex items-center justify-between text-xs text-[var(--dw-text-muted)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onReplayIntro();
+                  }}
+                  className="hover:text-[var(--dw-text)] underline underline-offset-4 transition-colors"
+                >
+                  Replay Campaign Intro
+                </button>
+                <span>Ikoyi, Lagos</span>
               </div>
             </div>
 
-            {/* Drawer Bottom Info */}
-            <div className="p-4 border-t border-[#E8E4DA] dark:border-[#2A2724] bg-white dark:bg-[#1A1917] text-[11px] text-neutral-500 font-mono flex items-center justify-between">
-              <span>Lagos Atelier · Task 1 PWA</span>
-              <span>v1.0</span>
+            {/* Drawer Footer */}
+            <div className="px-6 sm:px-8 py-4 border-t border-[var(--dw-border)] bg-[var(--dw-surface-subtle)] text-xs text-[var(--dw-text-muted)] flex items-center justify-between">
+              <span>Atelier Showroom</span>
+              <span>concierge@diranwears.com</span>
             </div>
           </div>
         </div>

@@ -5,16 +5,19 @@ export const LOOK_EDITORIAL_IMG = '/src/assets/images/look_editorial_17943928828
 export const PRODUCT_BLAZER_IMG = '/src/assets/images/product_blazer_1794392884561.jpg';
 export const PRODUCT_TROUSERS_IMG = '/src/assets/images/product_trousers_1794392884149.jpg';
 export const PRODUCT_LOAFERS_IMG = '/src/assets/images/product_loafers_1794392884524.jpg';
+export const PRODUCT_TEE_IMG = '/src/assets/images/product_tee_ivory_1796122517236.jpg';
+export const PRODUCT_TOTE_IMG = '/src/assets/images/product_tote_onyx_1796122518189.jpg';
+export const EDITORIAL_TAILORING_IMG = '/src/assets/images/editorial_tailoring_campaign_1796122519653.jpg';
 
 export const PRODUCTS: Product[] = [
   {
     id: 'prod-001',
     slug: 'atelier-double-breasted-linen-blazer',
     name: 'Atelier Double-Breasted Linen Blazer',
-    subtitle: 'Unstructured tailoring in 100% natural Normandy flax',
+    subtitle: 'Unstructured tailoring in natural Normandy flax',
     category: 'Tailoring',
     description:
-      'Crafted from high-density, breathable raw linen woven with subtle slub texture. Features natural horn buttons, unstructured soft shoulders, and clean interior French seams designed for tropical comfort and architectural elegance.',
+      'Crafted from high-density, breathable raw linen woven with subtle slub texture. Features natural horn buttons, unstructured soft shoulders, and clean interior French seams designed for warm-climate comfort and architectural drape.',
     fabricDetails: [
       '100% Organic Normandy Flax Linen',
       'Unlined body for maximum breathability',
@@ -32,12 +35,13 @@ export const PRODUCTS: Product[] = [
     isNewArrival: true,
     images: [
       { id: 'img-1-1', url: PRODUCT_BLAZER_IMG, alt: 'Atelier Double-Breasted Linen Blazer in Warm Ivory', isPrimary: true, order: 1 },
-      { id: 'img-1-2', url: HERO_CAMPAIGN_IMG, alt: 'Atelier Linen Blazer styled in Lagos editorial architectural setting', isPrimary: false, order: 2 }
+      { id: 'img-1-2', url: EDITORIAL_TAILORING_IMG, alt: 'Atelier Linen Blazer worn in sunlit Lagos concrete gallery', isPrimary: false, order: 2 },
+      { id: 'img-1-3', url: HERO_CAMPAIGN_IMG, alt: 'Atelier Linen Blazer editorial study', isPrimary: false, order: 3 }
     ],
     variants: [
       { id: 'var-1-s-ivory', sku: 'DW-BLZ-IVR-S', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'S', stock: 4, priceKobo: 7800000 },
       { id: 'var-1-m-ivory', sku: 'DW-BLZ-IVR-M', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'M', stock: 2, priceKobo: 7800000 },
-      { id: 'var-1-l-ivory', sku: 'DW-BLZ-IVR-L', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'L', stock: 0, priceKobo: 7800000 }, // SOLD OUT variant for testing!
+      { id: 'var-1-l-ivory', sku: 'DW-BLZ-IVR-L', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'L', stock: 0, priceKobo: 7800000 }, // Sold-out size
       { id: 'var-1-xl-ivory', sku: 'DW-BLZ-IVR-XL', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'XL', stock: 3, priceKobo: 7800000 },
       { id: 'var-1-m-black', sku: 'DW-BLZ-BLK-M', colorName: 'Ink Black', colorHex: '#181716', size: 'M', stock: 5, priceKobo: 7800000 },
       { id: 'var-1-l-black', sku: 'DW-BLZ-BLK-L', colorName: 'Ink Black', colorHex: '#181716', size: 'L', stock: 3, priceKobo: 7800000 }
@@ -67,7 +71,8 @@ export const PRODUCTS: Product[] = [
     isNewArrival: false,
     images: [
       { id: 'img-2-1', url: PRODUCT_TROUSERS_IMG, alt: 'Pleated Wide-Leg Trousers in Muted Olive', isPrimary: true, order: 1 },
-      { id: 'img-2-2', url: LOOK_EDITORIAL_IMG, alt: 'Pleated Wide-Leg Trousers styled in full ensemble', isPrimary: false, order: 2 }
+      { id: 'img-2-2', url: EDITORIAL_TAILORING_IMG, alt: 'Pleated Wide-Leg Trousers in Deep Charcoal styled with linen blazer', isPrimary: false, order: 2 },
+      { id: 'img-2-3', url: LOOK_EDITORIAL_IMG, alt: 'Pleated Wide-Leg Trousers styled in full ensemble', isPrimary: false, order: 3 }
     ],
     variants: [
       { id: 'var-2-30-olive', sku: 'DW-TRS-OLV-30', colorName: 'Muted Olive', colorHex: '#525B40', size: '30', stock: 6, priceKobo: 5200000 },
@@ -85,10 +90,10 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Signature oversized silhouette with self-fabric belt',
     category: 'Outerwear',
     description:
-      'The crown outerwear piece of the Diran Wears core wardrobe. Cut with storm flap details, raglan shoulder construction for fluid movement, and an optional cinching tie belt. Water-repellent gabardine finish.',
+      'The crown outerwear piece of the Diran Wears core wardrobe. Cut with storm flap details, raglan shoulder construction for fluid movement, and an optional cinching tie belt. Water-repellent cotton gabardine finish.',
     fabricDetails: [
       '100% Compact Cotton Gabardine (380 GSM)',
-      'Water-repellent ecological fluorine-free treatment',
+      'Water-repellent fluorine-free finish',
       'Horn button cuff straps and storm collar buckle',
       'Dual deep welt cargo pockets'
     ],
@@ -118,7 +123,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Sculpted from full-grain French calfskin with a luminous micro-polish finish. Built on an almond-toe heritage last with stacked leather heels and hand-stitched apron detailing.',
     fabricDetails: [
-      '100% Full-Grain French Box Calf Leather',
+      '100% Full-Grain Box Calf Leather',
       'Full calfskin glove lining and cushioned leather footbed',
       'Goodyear welted construction for lifelong resoling',
       'Beveled hand-burnished sole edges'
@@ -145,57 +150,65 @@ export const PRODUCTS: Product[] = [
     id: 'prod-005',
     slug: 'mercerized-heavyweight-essential-tee',
     name: 'Mercerized Heavyweight Essential Tee',
-    subtitle: 'Silky smooth 260 GSM organic long-staple cotton',
+    subtitle: '260 GSM organic long-staple cotton · Personalizable in Atelier',
     category: 'Essentials',
     description:
-      'The foundational layer of the wardrobe. Double mercerized for a lustrous hand-feel and non-shrinking drape. Reinforced rib collar that holds shape over seasons of wear.',
+      'The foundational layer of the Diran Wears wardrobe. Double mercerized for a crisp matte finish and architectural boxy drape. Available with bespoke atelier monogram or back statement personalization.',
     fabricDetails: [
-      '100% Mercerized Long-Staple Egyptian Cotton (260 GSM)',
-      'Bound collar with interior herringbone neck tape',
-      'Straight cut side hem with reinforced bar tacks'
+      '100% Mercerized Long-Staple Cotton (260 GSM)',
+      'High-rib bound crew collar that retains structure',
+      'Relaxed dropped shoulder and straight hem',
+      'Eligible for custom embroidery & atelier print'
     ],
     careInstructions: [
-      'Machine wash cold on gentle cycle',
-      'Line dry in shade, warm iron if desired'
+      'Machine wash cold on gentle cycle inside out',
+      'Line dry in shade, warm steam on reverse'
     ],
     basePriceKobo: 2600000, // ₦26,000
     isAvailable: true,
-    isFeatured: false,
+    isFeatured: true,
     isNewArrival: true,
+    isCustomizable: true,
     images: [
-      { id: 'img-5-1', url: HERO_CAMPAIGN_IMG, alt: 'Mercerized Essential Tee layered under tailoring', isPrimary: true, order: 1 }
+      { id: 'img-5-1', url: PRODUCT_TEE_IMG, alt: 'Mercerized Heavyweight Essential Tee on travertine stone', isPrimary: true, order: 1 },
+      { id: 'img-5-2', url: HERO_CAMPAIGN_IMG, alt: 'Mercerized Essential Tee layered under tailoring', isPrimary: false, order: 2 }
     ],
     variants: [
-      { id: 'var-5-s-white', sku: 'DW-TEE-WHT-S', colorName: 'Chalk White', colorHex: '#FBFBFA', size: 'S', stock: 12, priceKobo: 2600000 },
-      { id: 'var-5-m-white', sku: 'DW-TEE-WHT-M', colorName: 'Chalk White', colorHex: '#FBFBFA', size: 'M', stock: 8, priceKobo: 2600000 },
-      { id: 'var-5-l-white', sku: 'DW-TEE-WHT-L', colorName: 'Chalk White', colorHex: '#FBFBFA', size: 'L', stock: 10, priceKobo: 2600000 },
-      { id: 'var-5-xl-white', sku: 'DW-TEE-WHT-XL', colorName: 'Chalk White', colorHex: '#FBFBFA', size: 'XL', stock: 5, priceKobo: 2600000 }
+      { id: 'var-5-s-white', sku: 'DW-TEE-WHT-S', colorName: 'Chalk White', colorHex: '#F6F4EF', size: 'S', stock: 12, priceKobo: 2600000 },
+      { id: 'var-5-m-white', sku: 'DW-TEE-WHT-M', colorName: 'Chalk White', colorHex: '#F6F4EF', size: 'M', stock: 8, priceKobo: 2600000 },
+      { id: 'var-5-l-white', sku: 'DW-TEE-WHT-L', colorName: 'Chalk White', colorHex: '#F6F4EF', size: 'L', stock: 10, priceKobo: 2600000 },
+      { id: 'var-5-xl-white', sku: 'DW-TEE-WHT-XL', colorName: 'Chalk White', colorHex: '#F6F4EF', size: 'XL', stock: 5, priceKobo: 2600000 },
+      { id: 'var-5-m-olive', sku: 'DW-TEE-OLV-M', colorName: 'Muted Olive', colorHex: '#525B40', size: 'M', stock: 6, priceKobo: 2600000 },
+      { id: 'var-5-l-olive', sku: 'DW-TEE-OLV-L', colorName: 'Muted Olive', colorHex: '#525B40', size: 'L', stock: 4, priceKobo: 2600000 },
+      { id: 'var-5-m-black', sku: 'DW-TEE-BLK-M', colorName: 'Ink Black', colorHex: '#181716', size: 'M', stock: 7, priceKobo: 2600000 },
+      { id: 'var-5-l-black', sku: 'DW-TEE-BLK-L', colorName: 'Ink Black', colorHex: '#181716', size: 'L', stock: 5, priceKobo: 2600000 }
     ]
   },
   {
     id: 'prod-006',
     slug: 'sculpted-minimalist-leather-tote',
     name: 'Sculpted Minimalist Leather Tote',
-    subtitle: 'Raw-edge construction with structured base and brass hardware',
+    subtitle: 'Full-grain architectural silhouette with solid brass rivets',
     category: 'Accessories',
     description:
-      'Seamlessly transitions from studio meetings to travel. Crafted from unlined semi-vegetable tanned leather with raw edge-painted finishing and solid brass hardware studs.',
+      'Seamlessly transitions from studio meetings to weekend transit. Crafted from unlined semi-vegetable tanned leather with edge-painted finishing and solid antique brass hardware.',
     fabricDetails: [
       'Full-Grain Semi-Vegetable Tanned Leather',
       'Solid antique brass rivets',
-      'Internal hanging leather zip pocket and key fob leash',
-      'Accommodates up to 16-inch laptops'
+      'Internal hanging leather zip pocket and key leash',
+      'Fits up to 16-inch laptops comfortably'
     ],
     careInstructions: [
       'Condition with organic leather balm twice a year',
-      'Avoid prolonged direct water exposure'
+      'Store upright in cotton dust bag'
     ],
     basePriceKobo: 6800000, // ₦68,000
     isAvailable: true,
-    isFeatured: false,
+    isFeatured: true,
     isNewArrival: false,
     images: [
-      { id: 'img-6-1', url: LOOK_EDITORIAL_IMG, alt: 'Sculpted Minimalist Leather Tote held by model', isPrimary: true, order: 1 }
+      { id: 'img-6-1', url: PRODUCT_TOTE_IMG, alt: 'Sculpted Minimalist Leather Tote resting on travertine plinth', isPrimary: true, order: 1 },
+      { id: 'img-6-2', url: LOOK_EDITORIAL_IMG, alt: 'Sculpted Minimalist Leather Tote carried in lookbook', isPrimary: false, order: 2 }
     ],
     variants: [
       { id: 'var-6-os-onyx', sku: 'DW-TOT-BLK-OS', colorName: 'Matte Onyx', colorHex: '#1A1918', size: 'One Size', stock: 5, priceKobo: 6800000 }
@@ -203,14 +216,13 @@ export const PRODUCTS: Product[] = [
   }
 ];
 
-// Signature Look: The Lagos Atelier Ensemble
 export const SIGNATURE_LOOK: Look = {
   id: 'look-001',
   slug: 'lagos-atelier-ensemble',
   title: 'Look 01: The Lagos Atelier Ensemble',
   subtitle: 'A study in fluid volume, structured outerwear, and sharp leather craft.',
   description:
-    'Our signature silhouette pairs the expansive drape of the Heritage Trench in Muted Olive with forward-pleated wool trousers and grounded by mirror-shine calfskin penny loafers. Styled for warm editorial ease and effortless movement.',
+    'Pairs the expansive drape of the Heritage Trench in Muted Olive with forward-pleated wool trousers and grounded by mirror-shine calfskin penny loafers.',
   editorialImageUrl: LOOK_EDITORIAL_IMG,
   pieces: [
     {
@@ -240,7 +252,6 @@ export const SIGNATURE_LOOK: Look = {
   ]
 };
 
-// Initial Cart items (pre-populated to demonstrate bag state)
 export const INITIAL_CART_ITEMS = [
   {
     id: 'cart-item-1',
@@ -256,19 +267,17 @@ export const INITIAL_CART_ITEMS = [
   }
 ];
 
-// Initial Saved / Wishlist items
-export const INITIAL_SAVED_PRODUCT_IDS = ['prod-001', 'prod-004'];
+export const INITIAL_SAVED_PRODUCT_IDS = ['prod-001', 'prod-005'];
 
-// Demo Orders for Order History & Order Detail drilldown
 export const DEMO_ORDERS: Order[] = [
   {
     id: 'ord-8841',
     orderReference: 'DW-2026-8841',
     createdAt: '11 Nov 2026, 09:14 AM',
     status: 'processing',
-    subtotalKobo: 12000000,
-    shippingKobo: 500000, // ₦5,000 express delivery in Lagos
-    totalKobo: 12500000, // ₦125,000
+    subtotalKobo: 13000000,
+    shippingKobo: 0,
+    totalKobo: 13000000,
     itemCount: 2,
     shippingAddress: {
       fullName: 'Oluwaseun Diran',
@@ -278,8 +287,8 @@ export const DEMO_ORDERS: Order[] = [
       country: 'Nigeria',
       phone: '+234 803 456 7890'
     },
-    deliveryMethod: 'Lagos Priority Courier (1–2 Business Days)',
-    paymentMethod: 'Demo Payment (Secured CodeAlpha Gateway)',
+    deliveryMethod: 'Ikoyi Atelier Studio Pickup',
+    paymentMethod: 'Demo Order Simulation (No real payment charged)',
     items: [
       {
         id: 'ord-item-1',
@@ -300,68 +309,10 @@ export const DEMO_ORDERS: Order[] = [
         productName: 'Pleated Wide-Leg Wool-Blend Trousers',
         colorName: 'Deep Charcoal',
         size: '32',
-        priceAtPurchaseKobo: 4200000,
-        quantity: 1,
-        subtotalKobo: 4200000,
-        image: PRODUCT_TROUSERS_IMG
-      }
-    ]
-  },
-  {
-    id: 'ord-7219',
-    orderReference: 'DW-2026-7219',
-    createdAt: '28 Oct 2026, 03:45 PM',
-    status: 'delivered',
-    subtotalKobo: 28500000,
-    shippingKobo: 0, // Free shipping for full outfit look
-    totalKobo: 28500000, // ₦285,000
-    itemCount: 3,
-    shippingAddress: {
-      fullName: 'Oluwaseun Diran',
-      street: '14 Alexander Avenue, Ikoyi',
-      city: 'Lagos',
-      state: 'Lagos State',
-      country: 'Nigeria',
-      phone: '+234 803 456 7890'
-    },
-    deliveryMethod: 'Complimentary White-Glove Courier',
-    paymentMethod: 'Demo Payment (Secured CodeAlpha Gateway)',
-    items: [
-      {
-        id: 'ord-item-3',
-        productId: 'prod-003',
-        variantId: 'var-3-m-olive',
-        productName: 'Heritage Trench Utility Overcoat',
-        colorName: 'Muted Olive',
-        size: 'M',
-        priceAtPurchaseKobo: 14500000,
-        quantity: 1,
-        subtotalKobo: 14500000,
-        image: LOOK_EDITORIAL_IMG
-      },
-      {
-        id: 'ord-item-4',
-        productId: 'prod-002',
-        variantId: 'var-2-32-olive',
-        productName: 'Pleated Wide-Leg Wool-Blend Trousers',
-        colorName: 'Muted Olive',
-        size: '32',
         priceAtPurchaseKobo: 5200000,
         quantity: 1,
         subtotalKobo: 5200000,
         image: PRODUCT_TROUSERS_IMG
-      },
-      {
-        id: 'ord-item-5',
-        productId: 'prod-004',
-        variantId: 'var-4-42-black',
-        productName: 'Polished Calfskin Penny Loafer',
-        colorName: 'Ink Black',
-        size: 'EU 42',
-        priceAtPurchaseKobo: 8800000,
-        quantity: 1,
-        subtotalKobo: 8800000,
-        image: PRODUCT_LOAFERS_IMG
       }
     ]
   }

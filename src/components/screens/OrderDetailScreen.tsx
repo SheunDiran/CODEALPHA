@@ -1,120 +1,117 @@
 import React from 'react';
-import { ArrowLeft, CheckCircle2, Truck, Package, Clock, ShieldCheck, Printer } from 'lucide-react';
-import { Order, ScreenId } from '../../types/store';
+import { ArrowLeft, Printer } from 'lucide-react';
+import { Order } from '../../types/store';
 import { formatNaira } from '../../data/mockData';
 
 interface OrderDetailScreenProps {
   order: Order;
   onBack: () => void;
-  onNavigate: (screen: ScreenId) => void;
 }
 
 export const OrderDetailScreen: React.FC<OrderDetailScreenProps> = ({
   order,
-  onBack,
-  onNavigate
+  onBack
 }) => {
   const isDelivered = order.status === 'delivered';
-  const isProcessing = order.status === 'processing';
+  const isProcessing = order.status === 'processing' || order.status === 'dispatched';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24">
-      {/* Back link */}
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
       <button
+        type="button"
         onClick={onBack}
-        className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-black dark:hover:text-white transition-colors"
+        className="inline-flex items-center gap-2 text-xs text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to Order History</span>
       </button>
 
-      {/* Header Card */}
-      <div className="p-6 bg-white dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E8E4DA] dark:border-[#2A2724] gap-2">
+      <div className="p-6 sm:p-8 bg-[var(--dw-surface)] border border-[var(--dw-border)] space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-[var(--dw-border)] gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xl font-bold text-[#181716] dark:text-white">
+            <div className="flex items-center gap-3">
+              <h1 className="font-serif text-2xl sm:text-3xl text-[var(--dw-text)] tabular-nums">
                 {order.orderReference}
-              </span>
-              <span
-                className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded ${
-                  isDelivered
-                    ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                }`}
-              >
+              </h1>
+              <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-[var(--dw-accent)]">
                 {order.status}
               </span>
             </div>
-            <div className="text-xs text-neutral-400 font-mono mt-1">
+            <div className="text-xs text-[var(--dw-text-muted)] mt-1">
               Recorded: {order.createdAt}
             </div>
           </div>
 
           <button
+            type="button"
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3 py-1.5 border border-[#E8E4DA] dark:border-[#2A2724] text-xs text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white rounded"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-[var(--dw-border)] text-xs text-[var(--dw-text)] hover:border-[var(--dw-text)] transition-colors self-start sm:self-auto"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Receipt</span>
           </button>
         </div>
 
-        {/* Courier Tracking Stepper */}
+        {/* Fulfillment Progress */}
         <div className="space-y-3">
-          <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block">
-            Real-time Courier Tracking
+          <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)] block">
+            Fulfillment Progress
           </span>
-          <div className="grid grid-cols-4 gap-2 text-center text-xs">
-            <div className="p-2.5 bg-[#FAF7F2] dark:bg-[#121110] border border-[#4E563E] text-[#4E563E] dark:text-[#9BAA7C] font-medium">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+            <div className="p-3 bg-[var(--dw-surface-subtle)] border border-[var(--dw-accent)] text-[var(--dw-accent)] font-medium">
               1. Ordered
             </div>
-            <div className="p-2.5 bg-[#FAF7F2] dark:bg-[#121110] border border-[#4E563E] text-[#4E563E] dark:text-[#9BAA7C] font-medium">
-              2. Tailored
+            <div className="p-3 bg-[var(--dw-surface-subtle)] border border-[var(--dw-accent)] text-[var(--dw-accent)] font-medium">
+              2. Atelier Prep
             </div>
             <div
-              className={`p-2.5 border transition-colors ${
+              className={`p-3 border ${
                 isDelivered || isProcessing
-                  ? 'bg-[#FAF7F2] dark:bg-[#121110] border-[#4E563E] text-[#4E563E] dark:text-[#9BAA7C] font-medium'
-                  : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-400'
+                  ? 'bg-[var(--dw-surface-subtle)] border-[var(--dw-accent)] text-[var(--dw-accent)] font-medium'
+                  : 'bg-[var(--dw-bg)] border-[var(--dw-border)] text-[var(--dw-text-muted)]'
               }`}
             >
-              3. Dispatched
+              3. Dispatched / Ready
             </div>
             <div
-              className={`p-2.5 border transition-colors ${
+              className={`p-3 border ${
                 isDelivered
-                  ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-medium'
-                  : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-400'
+                  ? 'bg-[var(--dw-surface-subtle)] border-[var(--dw-accent)] text-[var(--dw-accent)] font-medium'
+                  : 'bg-[var(--dw-bg)] border-[var(--dw-border)] text-[var(--dw-text-muted)]'
               }`}
             >
-              4. Delivered
+              4. Completed
             </div>
           </div>
         </div>
 
-        {/* Line Items Snapshot */}
-        <div className="space-y-4 pt-2">
-          <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block">
-            Purchased Pieces & Pricing Snapshot ({order.items.length})
+        {/* Items */}
+        <div className="space-y-3">
+          <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)] block">
+            Purchased Pieces ({order.items.length})
           </span>
-          <div className="divide-y divide-[#E8E4DA]/60 dark:divide-[#2A2724]/60">
+          <div className="divide-y divide-[var(--dw-border)]">
             {order.items.map((item) => (
-              <div key={item.id} className="py-4 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-16 bg-neutral-100 dark:bg-neutral-800 overflow-hidden shrink-0 border border-black/5">
+              <div key={item.id} className="py-4 flex items-start justify-between gap-4 text-xs">
+                <div className="flex items-start gap-4">
+                  <div className="w-14 h-18 bg-[var(--dw-surface-subtle)] overflow-hidden shrink-0">
                     <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <h4 className="font-serif text-sm text-[#181716] dark:text-white">
+                    <h2 className="font-serif text-lg text-[var(--dw-text)]">
                       {item.productName}
-                    </h4>
-                    <div className="text-[11px] font-mono text-neutral-500 mt-0.5">
-                      Tone: {item.colorName} · Size: {item.size} · Unit Price: {formatNaira(item.priceAtPurchaseKobo)} · Qty: {item.quantity}
+                    </h2>
+                    <div className="text-[11px] text-[var(--dw-text-muted)] mt-0.5 tabular-nums">
+                      {item.colorName} · Size {item.size} · {formatNaira(item.priceAtPurchaseKobo)} &times; {item.quantity}
                     </div>
+                    {item.customization && (
+                      <div className="text-[11px] text-[var(--dw-accent)] mt-1">
+                        Custom: &ldquo;{item.customization.text}&rdquo; ({item.customization.placement.replace('-', ' ')} · {item.customization.fontStyle} · {item.customization.inkColorName})
+                      </div>
+                    )}
                   </div>
                 </div>
-                <span className="font-mono font-semibold tabular-nums text-sm text-[#181716] dark:text-white">
+                <span className="font-medium tabular-nums text-sm text-[var(--dw-text)] shrink-0">
                   {formatNaira(item.subtotalKobo)}
                 </span>
               </div>
@@ -122,47 +119,45 @@ export const OrderDetailScreen: React.FC<OrderDetailScreenProps> = ({
           </div>
         </div>
 
-        {/* Address and Financial Summary */}
-        <div className="pt-4 border-t border-[#E8E4DA] dark:border-[#2A2724] grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-          <div className="space-y-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 block">
-              Shipping Destination
+        {/* Summary */}
+        <div className="pt-5 border-t border-[var(--dw-border)] grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+          <div className="space-y-1.5">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--dw-text-muted)] block">
+              Fulfillment Destination
             </span>
-            <div className="text-neutral-700 dark:text-neutral-300 leading-relaxed">
-              <strong>{order.shippingAddress.fullName}</strong>
+            <div className="text-[var(--dw-text)] leading-relaxed">
+              <strong className="font-medium">{order.shippingAddress.fullName}</strong>
               <br />
               {order.shippingAddress.street}
               <br />
               {order.shippingAddress.city}, {order.shippingAddress.state}
               <br />
-              {order.shippingAddress.country}
-              <br />
-              Phone: {order.shippingAddress.phone}
+              {order.shippingAddress.country} · {order.shippingAddress.phone}
             </div>
-            <div className="text-[11px] text-neutral-500 font-mono pt-1">
+            <div className="text-[11px] text-[var(--dw-text-muted)] pt-1">
               Method: {order.deliveryMethod}
             </div>
           </div>
 
-          <div className="space-y-2 text-right">
-            <div className="flex items-center justify-between text-neutral-500">
-              <span>Subtotal:</span>
-              <span className="font-mono tabular-nums">{formatNaira(order.subtotalKobo)}</span>
+          <div className="space-y-2 sm:text-right">
+            <div className="flex items-center justify-between text-[var(--dw-text-muted)]">
+              <span>Subtotal</span>
+              <span className="tabular-nums text-[var(--dw-text)]">{formatNaira(order.subtotalKobo)}</span>
             </div>
-            <div className="flex items-center justify-between text-neutral-500">
-              <span>Delivery Fee:</span>
-              <span className="font-mono tabular-nums">
+            <div className="flex items-center justify-between text-[var(--dw-text-muted)]">
+              <span>Delivery</span>
+              <span className="tabular-nums text-[var(--dw-text)]">
                 {order.shippingKobo === 0 ? 'FREE' : formatNaira(order.shippingKobo)}
               </span>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-[#E8E4DA] dark:border-[#2A2724]">
-              <span className="font-serif text-base text-[#181716] dark:text-white">Total Settled:</span>
-              <span className="text-2xl font-mono font-semibold text-[#4E563E] dark:text-[#9BAA7C] tabular-nums">
+            <div className="flex items-center justify-between pt-3 border-t border-[var(--dw-border)]">
+              <span className="font-serif text-lg text-[var(--dw-text)]">Total</span>
+              <span className="text-2xl font-medium text-[var(--dw-accent)] tabular-nums">
                 {formatNaira(order.totalKobo)}
               </span>
             </div>
-            <div className="text-[11px] text-neutral-400 font-mono pt-1">
-              Payment: {order.paymentMethod}
+            <div className="text-[11px] text-[var(--dw-text-muted)] pt-1">
+              {order.paymentMethod}
             </div>
           </div>
         </div>

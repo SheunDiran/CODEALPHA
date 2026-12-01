@@ -23,6 +23,7 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
   if (!isOpen) return null;
 
   const subtotalKobo = items.reduce((acc, item) => acc + item.unitPriceKobo * item.quantity, 0);
+  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
   const handleCheckout = () => {
     onClose();
@@ -35,52 +36,63 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-[#FAF7F2] dark:bg-[#141312] text-[#181716] dark:text-[#E8E4DA] h-full shadow-2xl flex flex-col justify-between border-l border-[#E8E4DA] dark:border-[#2A2724] animate-in slide-in-from-right duration-300">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping Bag"
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-[var(--dw-bg)] text-[var(--dw-text)] h-full shadow-2xl flex flex-col justify-between border-l border-[var(--dw-border)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Drawer Header */}
-        <div className="px-6 py-4 border-b border-[#E8E4DA] dark:border-[#2A2724] flex items-center justify-between bg-white dark:bg-[#1A1917]">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-[#4E563E] dark:text-[#9BAA7C]" />
-            <h3 className="font-serif text-lg text-[#181716] dark:text-white">
-              Your Wardrobe Bag ({items.length})
-            </h3>
+        <div className="px-6 h-16 border-b border-[var(--dw-border)] flex items-center justify-between bg-[var(--dw-surface)]">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="w-4 h-4 text-[var(--dw-accent)] stroke-[1.6]" />
+            <h2 className="font-serif text-xl text-[var(--dw-text)]">
+              Shopping Bag <span className="tabular-nums text-base text-[var(--dw-text-muted)]">({totalCount})</span>
+            </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-black dark:hover:text-white rounded"
+            className="p-2 text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] transition-colors"
             aria-label="Close bag drawer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5 stroke-[1.6]" />
           </button>
         </div>
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {items.length === 0 ? (
-            <div className="py-16 text-center space-y-3">
-              <span className="font-serif italic text-xl text-neutral-500 block">
-                Your bag is empty
-              </span>
-              <p className="text-xs text-neutral-400">
-                Browse our new drops or explore the signature atelier look.
+            <div className="py-20 text-center space-y-4">
+              <p className="font-serif italic text-2xl text-[var(--dw-text-muted)]">
+                Your bag is currently empty
+              </p>
+              <p className="text-xs text-[var(--dw-text-muted)] max-w-xs mx-auto leading-relaxed">
+                Explore our Normandy linen tailoring, curated ensembles, or design a personalized heavyweight tee.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   onClose();
                   onNavigate('shop');
                 }}
-                className="px-5 py-2.5 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-widest font-semibold"
+                className="px-6 py-3 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold hover:opacity-90 transition-opacity"
               >
-                Explore Shop
+                Explore Collection
               </button>
             </div>
           ) : (
             items.map((item) => (
               <div
                 key={item.id}
-                className="p-3 bg-white dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] flex gap-3 text-xs"
+                className="p-3.5 bg-[var(--dw-surface)] border border-[var(--dw-border)] flex gap-3.5 text-xs"
               >
-                <div className="w-16 h-20 bg-neutral-100 dark:bg-neutral-800 overflow-hidden shrink-0 border border-black/5">
+                <div className="w-16 h-20 bg-[var(--dw-surface-subtle)] overflow-hidden shrink-0">
                   <img
                     src={item.productImage}
                     alt={item.productName}
@@ -88,45 +100,62 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
                   />
                 </div>
 
-                <div className="flex-1 flex flex-col justify-between">
+                <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div>
-                    <h4 className="font-serif text-sm line-clamp-1 text-[#181716] dark:text-white">
+                    <h3 className="font-serif text-base leading-snug text-[var(--dw-text)] truncate">
                       {item.productName}
-                    </h4>
-                    <div className="text-[11px] font-mono text-neutral-500 mt-0.5">
-                      {item.colorName} · {item.size}
+                    </h3>
+                    <div className="text-[11px] text-[var(--dw-text-muted)] mt-0.5">
+                      {item.colorName} · Size {item.size}
                     </div>
+                    {item.customization && (
+                      <div className="mt-1.5 px-2 py-1 bg-[var(--dw-surface-subtle)] border-l-2 border-[var(--dw-accent)] text-[11px] text-[var(--dw-text-muted)] space-y-0.5">
+                        <div className="text-[var(--dw-text)] font-medium truncate">
+                          Custom: &ldquo;{item.customization.text}&rdquo;
+                        </div>
+                        <div className="capitalize">
+                          {item.customization.placement.replace('-', ' ')} · {item.customization.fontStyle} · {item.customization.inkColorName}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="font-mono font-medium tabular-nums text-neutral-800 dark:text-neutral-200">
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-medium tabular-nums text-[var(--dw-text)]">
                       {formatNaira(item.unitPriceKobo * item.quantity)}
                     </span>
 
-                    <div className="flex items-center border border-[#E8E4DA] dark:border-[#2A2724]">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center border border-[var(--dw-border)]">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                          className="px-2 py-1 text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] transition-colors"
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="px-2 tabular-nums text-[11px] font-medium">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                          disabled={item.quantity >= item.maxStock}
+                          className="px-2 py-1 text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] disabled:opacity-30 transition-colors"
+                          aria-label="Increase quantity"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
                       <button
-                        onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                        className="px-1.5 py-0.5 text-neutral-500 hover:text-black dark:hover:text-white"
+                        type="button"
+                        onClick={() => onRemoveItem(item.id)}
+                        className="p-1 text-[var(--dw-text-muted)] hover:text-rose-600 transition-colors"
+                        aria-label={`Remove ${item.productName}`}
                       >
-                        <Minus className="w-2.5 h-2.5" />
-                      </button>
-                      <span className="px-2 font-mono text-[11px]">{item.quantity}</span>
-                      <button
-                        onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                        disabled={item.quantity >= item.maxStock}
-                        className="px-1.5 py-0.5 text-neutral-500 hover:text-black dark:hover:text-white disabled:opacity-30"
-                      >
-                        <Plus className="w-2.5 h-2.5" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-
-                    <button
-                      onClick={() => onRemoveItem(item.id)}
-                      className="text-neutral-400 hover:text-rose-600"
-                      title="Remove"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
               </div>
@@ -136,27 +165,29 @@ export const BagDrawer: React.FC<BagDrawerProps> = ({
 
         {/* Drawer Footer */}
         {items.length > 0 && (
-          <div className="p-6 bg-white dark:bg-[#1A1917] border-t border-[#E8E4DA] dark:border-[#2A2724] space-y-4">
+          <div className="p-6 bg-[var(--dw-surface)] border-t border-[var(--dw-border)] space-y-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-neutral-500">Subtotal:</span>
-              <span className="font-mono text-base font-medium tabular-nums text-[#181716] dark:text-white">
+              <span className="uppercase tracking-[0.18em] text-[var(--dw-text-muted)]">Subtotal</span>
+              <span className="text-lg font-medium tabular-nums text-[var(--dw-text)]">
                 {formatNaira(subtotalKobo)}
               </span>
             </div>
 
             <div className="space-y-2">
               <button
+                type="button"
                 onClick={handleCheckout}
-                className="w-full py-3.5 px-4 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-widest font-semibold hover:opacity-90 flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-5 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
               >
-                <span>Checkout Now</span>
+                <span>Proceed to Checkout</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
+                type="button"
                 onClick={handleViewBag}
-                className="w-full py-2.5 text-xs text-neutral-600 dark:text-neutral-400 hover:underline text-center"
+                className="w-full py-2 text-xs text-[var(--dw-text-muted)] hover:text-[var(--dw-text)] underline underline-offset-4 transition-colors text-center"
               >
-                View Full Bag & Shipping Calculator
+                View Full Bag &amp; Delivery Options
               </button>
             </div>
           </div>

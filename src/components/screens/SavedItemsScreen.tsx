@@ -1,6 +1,6 @@
 import React from 'react';
 import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { Product, ScreenId, SimulationState } from '../../types/store';
+import { Product, ScreenId } from '../../types/store';
 import { PRODUCTS, formatNaira } from '../../data/mockData';
 
 interface SavedItemsScreenProps {
@@ -9,7 +9,6 @@ interface SavedItemsScreenProps {
   onMoveToBag: (product: Product) => void;
   onNavigate: (screen: ScreenId) => void;
   onSelectProduct: (product: Product) => void;
-  simulationState: SimulationState;
 }
 
 export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
@@ -17,55 +16,52 @@ export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
   onRemoveSave,
   onMoveToBag,
   onNavigate,
-  onSelectProduct,
-  simulationState
+  onSelectProduct
 }) => {
-  const isSimulatedEmpty = simulationState === 'empty' || savedProductIds.length === 0;
-
   const savedProducts = PRODUCTS.filter((p) => savedProductIds.includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
-      {/* Header */}
-      <div className="space-y-1 border-b border-[#E8E4DA] dark:border-[#2A2724] pb-4">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#4E563E] dark:text-[#9BAA7C]">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+      <div className="space-y-2 border-b border-[var(--dw-border)] pb-6">
+        <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
           Personal Wardrobe
         </span>
-        <h1 className="text-3xl font-serif text-[#181716] dark:text-white">
-          Saved Pieces ({isSimulatedEmpty ? 0 : savedProducts.length})
+        <h1 className="font-serif text-4xl sm:text-5xl text-[var(--dw-text)]">
+          Saved Pieces <span className="tabular-nums text-2xl text-[var(--dw-text-muted)]">({savedProducts.length})</span>
         </h1>
-        <p className="text-xs text-neutral-500">
-          Curated items saved across sessions. Guest items are preserved in localStorage and synced upon account sign-in.
+        <p className="text-xs text-[var(--dw-text-muted)]">
+          Pieces held in your local wardrobe selection across visits.
         </p>
       </div>
 
-      {isSimulatedEmpty ? (
-        <div className="py-20 text-center space-y-4 border border-dashed border-[#E8E4DA] dark:border-[#2A2724] p-8 max-w-xl mx-auto">
-          <Heart className="w-10 h-10 mx-auto text-neutral-300 dark:text-neutral-700 stroke-1" />
-          <span className="font-serif italic text-2xl text-neutral-700 dark:text-neutral-300 block">
-            Your saved collection is empty
-          </span>
-          <p className="text-xs text-neutral-500 leading-relaxed">
-            Tap the heart on any piece in our collections or lookbooks to keep it here while you decide on sizes and tailoring.
+      {savedProducts.length === 0 ? (
+        <div className="py-20 text-center space-y-5 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8 max-w-xl mx-auto">
+          <Heart className="w-9 h-9 mx-auto text-[var(--dw-text-muted)] stroke-[1.3]" />
+          <p className="font-serif italic text-3xl text-[var(--dw-text)]">
+            Your saved wardrobe is empty
+          </p>
+          <p className="text-xs text-[var(--dw-text-muted)] leading-relaxed max-w-sm mx-auto">
+            Tap the heart icon on any piece while browsing to keep tailoring, footwear, or essentials within easy reach.
           </p>
           <button
+            type="button"
             onClick={() => onNavigate('shop')}
-            className="px-6 py-3 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-widest font-semibold inline-flex items-center gap-2"
+            className="px-6 py-3.5 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold inline-flex items-center gap-2 hover:opacity-90"
           >
-            <span>Explore The Collections</span>
+            <span>Explore Collection</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
           {savedProducts.map((product) => (
             <div
               key={product.id}
-              className="flex flex-col bg-white dark:bg-[#1A1917] border border-[#E8E4DA] dark:border-[#2A2724] overflow-hidden"
+              className="flex flex-col bg-[var(--dw-surface)] border border-[var(--dw-border)]"
             >
               <div
                 onClick={() => onSelectProduct(product)}
-                className="relative aspect-[3/4] bg-[#FAF7F2] dark:bg-[#121110] overflow-hidden cursor-pointer"
+                className="relative aspect-[3/4] bg-[var(--dw-surface-subtle)] overflow-hidden cursor-pointer"
               >
                 <img
                   src={product.images[0]?.url}
@@ -73,47 +69,42 @@ export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
                   className="w-full h-full object-cover"
                 />
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRemoveSave(product.id);
                   }}
-                  className="absolute top-3 right-3 p-2 rounded-full bg-white/80 dark:bg-black/60 text-neutral-700 dark:text-neutral-200 hover:text-rose-600 transition-colors"
-                  title="Remove from saved"
+                  className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center bg-[var(--dw-bg)]/85 text-[var(--dw-text)] hover:text-rose-600 transition-colors"
+                  aria-label="Remove from saved"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4 stroke-[1.6]" />
                 </button>
               </div>
 
               <div className="p-5 flex flex-col justify-between flex-1 space-y-4">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--dw-text-muted)]">
                     {product.category}
                   </span>
-                  <h4
+                  <h2
                     onClick={() => onSelectProduct(product)}
-                    className="font-serif text-lg text-[#181716] dark:text-white cursor-pointer hover:text-[#4E563E] transition-colors mt-0.5 line-clamp-1"
+                    className="font-serif text-xl text-[var(--dw-text)] cursor-pointer hover:text-[var(--dw-accent)] transition-colors mt-1 truncate"
                   >
                     {product.name}
-                  </h4>
-                  <div className="text-sm font-mono font-medium text-[#181716] dark:text-white tabular-nums mt-1">
+                  </h2>
+                  <div className="text-sm font-medium text-[var(--dw-text)] tabular-nums mt-1">
                     {formatNaira(product.basePriceKobo)}
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#E8E4DA] dark:border-[#2A2724] flex items-center gap-2">
+                <div className="pt-3 border-t border-[var(--dw-border)] flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => onMoveToBag(product)}
-                    className="flex-1 py-2.5 px-3 bg-[#181716] text-[#FAF7F2] dark:bg-white dark:text-[#181716] text-xs uppercase tracking-wider font-semibold hover:opacity-90 flex items-center justify-center gap-1.5 transition-opacity"
+                    className="flex-1 py-3 px-4 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.18em] font-semibold hover:opacity-90 flex items-center justify-center gap-2 transition-opacity"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Move to Bag</span>
-                  </button>
-                  <button
-                    onClick={() => onRemoveSave(product.id)}
-                    className="py-2.5 px-3 border border-[#E8E4DA] dark:border-[#2A2724] text-xs text-neutral-600 dark:text-neutral-400 hover:text-rose-600 transition-colors"
-                    title="Remove"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

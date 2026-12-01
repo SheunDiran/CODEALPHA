@@ -4,6 +4,7 @@ export type ScreenId =
   | 'shop'
   | 'pdp'
   | 'look'
+  | 'custom'
   | 'saved'
   | 'bag'
   | 'login'
@@ -13,17 +14,7 @@ export type ScreenId =
   | 'orders'
   | 'order-detail';
 
-export type ViewportMode = 'responsive' | 'desktop' | 'mobile';
-
-export type SimulationState =
-  | 'default'
-  | 'loading'
-  | 'empty'
-  | 'error'
-  | 'sold_out'
-  | 'checkout_recovery';
-
-export type ThemeMode = 'system' | 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
 
 export interface ProductVariant {
   id: string;
@@ -58,6 +49,16 @@ export interface Product {
   isAvailable: boolean;
   isFeatured?: boolean;
   isNewArrival?: boolean;
+  isCustomizable?: boolean;
+}
+
+export interface TeeCustomization {
+  text: string;
+  placement: 'left-chest' | 'center-chest' | 'upper-back';
+  fontStyle: 'serif' | 'sans';
+  inkColorName: string;
+  inkColorHex: string;
+  extraFeeKobo: number;
 }
 
 export interface LookPiece {
@@ -90,6 +91,7 @@ export interface CartItem {
   unitPriceKobo: number;
   quantity: number;
   maxStock: number;
+  customization?: TeeCustomization;
 }
 
 export interface OrderItem {
@@ -103,6 +105,7 @@ export interface OrderItem {
   quantity: number;
   subtotalKobo: number;
   image: string;
+  customization?: TeeCustomization;
 }
 
 export interface Order {
@@ -125,14 +128,4 @@ export interface Order {
   };
   deliveryMethod: string;
   paymentMethod: string;
-}
-
-export interface FilterState {
-  searchQuery: string;
-  category: string;
-  size: string;
-  color: string;
-  maxPrice: number;
-  inStockOnly: boolean;
-  sortBy: 'featured' | 'price-asc' | 'price-desc' | 'newest';
 }

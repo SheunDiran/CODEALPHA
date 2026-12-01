@@ -2,8 +2,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --dw-bg: #F7F4EE;
+  --dw-surface: #FFFFFF;
+  --dw-surface-subtle: #EFECE4;
+  --dw-text: #161513;
+  --dw-text-muted: #635E56;
+  --dw-border: #E4DFD5;
+  --dw-accent: #4E563E;
+  --dw-accent-hover: #3D4430;
+  --dw-accent-ink: #FAF7F2;
+  --dw-radius: 0px;
+  color-scheme: light;
+}
+
+html.dark {
+  --dw-bg: #0E0D0C;
+  --dw-surface: #161513;
+  --dw-surface-subtle: #1E1C19;
+  --dw-text: #F2EDE4;
+  --dw-text-muted: #9D968B;
+  --dw-border: #2A2723;
+  --dw-accent: #9BAA7C;
+  --dw-accent-hover: #B1BE95;
+  --dw-accent-ink: #0E0D0C;
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--dw-bg);
+  color: var(--dw-text);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+/* Tabular figures for pricing & quantities */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom Scrollbar */
@@ -15,21 +54,41 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 135, 125, 0.25);
-  border-radius: 3px;
+  background: rgba(130, 124, 114, 0.28);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 135, 125, 0.45);
+  background: rgba(130, 124, 114, 0.5);
 }
 
-/* Touch action optimization for mobile frame */
-.smooth-scroll {
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-}
-
-/* Focus styles */
+/* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid #4E563E;
+  outline: 2px solid var(--dw-accent);
   outline-offset: 2px;
+}
+
+/* Subtle editorial fade entrance */
+@keyframes dwFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dw-fade-up {
+  animation: dwFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
