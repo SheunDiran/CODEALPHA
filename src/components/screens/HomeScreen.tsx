@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, Heart } from 'lucide-react';
 import { Product, ScreenId } from '../../types/store';
 import {
-  PRODUCTS,
   SIGNATURE_LOOK,
   formatNaira,
   HERO_CAMPAIGN_IMG,
@@ -14,6 +13,7 @@ import {
 } from '../../data/mockData';
 
 interface HomeScreenProps {
+  products: Product[];
   onNavigate: (screen: ScreenId) => void;
   onSelectCategory: (category: string) => void;
   onSelectProduct: (product: Product) => void;
@@ -22,6 +22,7 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  products,
   onNavigate,
   onSelectCategory,
   onSelectProduct,
@@ -187,13 +188,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={() => handleCategoryClick('All')}
             className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[var(--dw-text)] hover:text-[var(--dw-accent)] transition-colors inline-flex items-center gap-2 self-start sm:self-auto"
           >
-            <span>View Full Catalog ({PRODUCTS.length})</span>
+            <span>View Full Catalog ({products.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-          {PRODUCTS.map((product) => {
+          {products.map((product) => {
             const isSaved = savedProductIds.includes(product.id);
             return (
               <article key={product.id} className="group flex flex-col">

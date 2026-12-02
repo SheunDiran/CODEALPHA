@@ -1,9 +1,11 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, X, Heart, ArrowRight } from 'lucide-react';
 import { Product } from '../../types/store';
-import { PRODUCTS, formatNaira } from '../../data/mockData';
+import { formatNaira } from '../../data/mockData';
 
 interface ShopScreenProps {
+  products: Product[];
+  isLoading?: boolean;
   onSelectProduct: (product: Product) => void;
   savedProductIds: string[];
   onToggleSave: (productId: string) => void;
@@ -25,6 +27,8 @@ const COLORS = [
 ];
 
 export const ShopScreen: React.FC<ShopScreenProps> = ({
+  products,
+  isLoading = false,
   onSelectProduct,
   savedProductIds,
   onToggleSave,
@@ -48,7 +52,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   }, [focusSearchTrigger]);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesName = p.name.toLowerCase().includes(q);
@@ -83,7 +87,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       if (sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
       return 0;
     });
-  }, [searchQuery, selectedCategory, selectedSize, selectedColor, inStockOnly, sortBy]);
+  }, [products, searchQuery, selectedCategory, selectedSize, selectedColor, inStockOnly, sortBy]);
 
   const hasActiveFilters =
     searchQuery !== '' ||
@@ -235,8 +239,18 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
         </div>
       </div>
 
-      {/* Empty State or Product Grid */}
-      {filteredProducts.length === 0 ? (
+      {/* Loading, Empty State, or Product Grid */}
+      {isLoading && products.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 animate-pulse">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="space-y-3">
+              <div className="aspect-[3/4] bg-[var(--dw-surface-subtle)]" />
+              <div className="h-4 w-2/3 bg-[var(--dw-surface-subtle)]" />
+              <div className="h-3 w-1/2 bg-[var(--dw-surface-subtle)]" />
+            </div>
+          ))}
+        </div>
+      ) : filteredProducts.length === 0 ? (
         <div className="py-20 text-center space-y-4 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8">
           <p className="font-serif italic text-3xl text-[var(--dw-text-muted)]">
             No pieces match your current selection

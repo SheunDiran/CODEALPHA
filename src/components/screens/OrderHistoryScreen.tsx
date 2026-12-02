@@ -1,16 +1,18 @@
 import React from 'react';
-import { Package, ChevronRight, ArrowRight } from 'lucide-react';
+import { Package, ChevronRight, ArrowRight, Lock } from 'lucide-react';
 import { Order, ScreenId } from '../../types/store';
 import { formatNaira } from '../../data/mockData';
 
 interface OrderHistoryScreenProps {
   orders: Order[];
+  isLoggedIn: boolean;
   onSelectOrder: (order: Order) => void;
   onNavigate: (screen: ScreenId) => void;
 }
 
 export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
   orders,
+  isLoggedIn,
   onSelectOrder,
   onNavigate
 }) => {
@@ -28,7 +30,25 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({
         </p>
       </div>
 
-      {orders.length === 0 ? (
+      {!isLoggedIn && orders.length === 0 ? (
+        <div className="py-20 text-center space-y-5 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8 max-w-xl mx-auto">
+          <Lock className="w-9 h-9 mx-auto text-[var(--dw-text-muted)] stroke-[1.3]" />
+          <p className="font-serif italic text-3xl text-[var(--dw-text)]">
+            Sign in to view your account orders
+          </p>
+          <p className="text-xs text-[var(--dw-text-muted)] leading-relaxed max-w-sm mx-auto">
+            Order history is protected per client account. Sign in to access your past orders and pickup details.
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('login')}
+            className="px-6 py-3.5 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold inline-flex items-center gap-2 hover:opacity-90"
+          >
+            <span>Sign In</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ) : orders.length === 0 ? (
         <div className="py-20 text-center space-y-5 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8 max-w-xl mx-auto">
           <Package className="w-9 h-9 mx-auto text-[var(--dw-text-muted)] stroke-[1.3]" />
           <p className="font-serif italic text-3xl text-[var(--dw-text)]">

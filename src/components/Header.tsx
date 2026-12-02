@@ -10,6 +10,8 @@ interface HeaderProps {
   savedCount: number;
   onOpenBag: () => void;
   isLoggedIn: boolean;
+  userEmail?: string;
+  onLogout?: () => void;
   themeMode: ThemeMode;
   onToggleTheme: () => void;
   onReplayIntro: () => void;
@@ -23,6 +25,8 @@ export const Header: React.FC<HeaderProps> = ({
   savedCount,
   onOpenBag,
   isLoggedIn,
+  userEmail,
+  onLogout,
   themeMode,
   onToggleTheme,
   onReplayIntro
@@ -230,6 +234,22 @@ export const Header: React.FC<HeaderProps> = ({
                     <span>{isLoggedIn ? 'Order History' : 'Sign In / Register'}</span>
                     <ArrowRight className="w-3.5 h-3.5 opacity-40" />
                   </button>
+
+                  {isLoggedIn && onLogout && (
+                    <div className="pt-2 flex items-center justify-between text-xs text-[var(--dw-text-muted)]">
+                      <span className="truncate max-w-[200px]">{userEmail}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onLogout();
+                        }}
+                        className="text-[var(--dw-text)] hover:text-rose-600 underline underline-offset-4 transition-colors"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 

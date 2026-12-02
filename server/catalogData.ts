@@ -1,15 +1,40 @@
-import { Product, Look, Order } from '../types/store';
+export interface SeedVariant {
+  id: string;
+  sku: string;
+  colorName: string;
+  colorHex: string;
+  size: string;
+  stock: number;
+  priceKobo: number;
+}
 
-export const HERO_CAMPAIGN_IMG = '/src/assets/images/hero_campaign_1794392882734.jpg';
-export const LOOK_EDITORIAL_IMG = '/src/assets/images/look_editorial_1794392882898.jpg';
-export const PRODUCT_BLAZER_IMG = '/src/assets/images/product_blazer_1794392884561.jpg';
-export const PRODUCT_TROUSERS_IMG = '/src/assets/images/product_trousers_1794392884149.jpg';
-export const PRODUCT_LOAFERS_IMG = '/src/assets/images/product_loafers_1794392884524.jpg';
-export const PRODUCT_TEE_IMG = '/src/assets/images/product_tee_ivory_1796122517236.jpg';
-export const PRODUCT_TOTE_IMG = '/src/assets/images/product_tote_onyx_1796122518189.jpg';
-export const EDITORIAL_TAILORING_IMG = '/src/assets/images/editorial_tailoring_campaign_1796122519653.jpg';
+export interface SeedImage {
+  id: string;
+  url: string;
+  alt: string;
+  isPrimary: boolean;
+  order: number;
+}
 
-export const PRODUCTS: Product[] = [
+export interface SeedProduct {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  category: 'Tailoring' | 'Outerwear' | 'Footwear' | 'Essentials' | 'Accessories';
+  description: string;
+  fabricDetails: string[];
+  careInstructions: string[];
+  basePriceKobo: number;
+  isAvailable: boolean;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  isCustomizable: boolean;
+  images: SeedImage[];
+  variants: SeedVariant[];
+}
+
+export const CATALOG_SEED_PRODUCTS: SeedProduct[] = [
   {
     id: 'prod-001',
     slug: 'atelier-double-breasted-linen-blazer',
@@ -29,19 +54,38 @@ export const PRODUCTS: Product[] = [
       'Steam press on reverse side',
       'Store on wide-shoulder contoured wooden hanger'
     ],
-    basePriceKobo: 7800000, // ₦78,000
+    basePriceKobo: 7800000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: true,
+    isCustomizable: false,
     images: [
-      { id: 'img-1-1', url: PRODUCT_BLAZER_IMG, alt: 'Atelier Double-Breasted Linen Blazer in Warm Ivory', isPrimary: true, order: 1 },
-      { id: 'img-1-2', url: EDITORIAL_TAILORING_IMG, alt: 'Atelier Linen Blazer worn in sunlit Lagos concrete gallery', isPrimary: false, order: 2 },
-      { id: 'img-1-3', url: HERO_CAMPAIGN_IMG, alt: 'Atelier Linen Blazer editorial study', isPrimary: false, order: 3 }
+      {
+        id: 'img-1-1',
+        url: '/media/product_blazer_1794392884561.jpg',
+        alt: 'Atelier Double-Breasted Linen Blazer in Warm Ivory',
+        isPrimary: true,
+        order: 1
+      },
+      {
+        id: 'img-1-2',
+        url: '/media/editorial_tailoring_campaign_1796122519653.jpg',
+        alt: 'Atelier Linen Blazer worn in sunlit Lagos concrete gallery',
+        isPrimary: false,
+        order: 2
+      },
+      {
+        id: 'img-1-3',
+        url: '/media/hero_campaign_1794392882734.jpg',
+        alt: 'Atelier Linen Blazer editorial study',
+        isPrimary: false,
+        order: 3
+      }
     ],
     variants: [
       { id: 'var-1-s-ivory', sku: 'DW-BLZ-IVR-S', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'S', stock: 4, priceKobo: 7800000 },
       { id: 'var-1-m-ivory', sku: 'DW-BLZ-IVR-M', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'M', stock: 2, priceKobo: 7800000 },
-      { id: 'var-1-l-ivory', sku: 'DW-BLZ-IVR-L', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'L', stock: 0, priceKobo: 7800000 }, // Sold-out size
+      { id: 'var-1-l-ivory', sku: 'DW-BLZ-IVR-L', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'L', stock: 0, priceKobo: 7800000 },
       { id: 'var-1-xl-ivory', sku: 'DW-BLZ-IVR-XL', colorName: 'Warm Ivory', colorHex: '#F5F1E8', size: 'XL', stock: 3, priceKobo: 7800000 },
       { id: 'var-1-m-black', sku: 'DW-BLZ-BLK-M', colorName: 'Ink Black', colorHex: '#181716', size: 'M', stock: 5, priceKobo: 7800000 },
       { id: 'var-1-l-black', sku: 'DW-BLZ-BLK-L', colorName: 'Ink Black', colorHex: '#181716', size: 'L', stock: 3, priceKobo: 7800000 }
@@ -65,14 +109,33 @@ export const PRODUCTS: Product[] = [
       'Specialist dry clean only',
       'Warm iron with damp pressing cloth'
     ],
-    basePriceKobo: 5200000, // ₦52,000
+    basePriceKobo: 5200000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: false,
+    isCustomizable: false,
     images: [
-      { id: 'img-2-1', url: PRODUCT_TROUSERS_IMG, alt: 'Pleated Wide-Leg Trousers in Muted Olive', isPrimary: true, order: 1 },
-      { id: 'img-2-2', url: EDITORIAL_TAILORING_IMG, alt: 'Pleated Wide-Leg Trousers in Deep Charcoal styled with linen blazer', isPrimary: false, order: 2 },
-      { id: 'img-2-3', url: LOOK_EDITORIAL_IMG, alt: 'Pleated Wide-Leg Trousers styled in full ensemble', isPrimary: false, order: 3 }
+      {
+        id: 'img-2-1',
+        url: '/media/product_trousers_1794392884149.jpg',
+        alt: 'Pleated Wide-Leg Trousers in Muted Olive',
+        isPrimary: true,
+        order: 1
+      },
+      {
+        id: 'img-2-2',
+        url: '/media/editorial_tailoring_campaign_1796122519653.jpg',
+        alt: 'Pleated Wide-Leg Trousers in Deep Charcoal styled with linen blazer',
+        isPrimary: false,
+        order: 2
+      },
+      {
+        id: 'img-2-3',
+        url: '/media/look_editorial_1794392882898.jpg',
+        alt: 'Pleated Wide-Leg Trousers styled in full ensemble',
+        isPrimary: false,
+        order: 3
+      }
     ],
     variants: [
       { id: 'var-2-30-olive', sku: 'DW-TRS-OLV-30', colorName: 'Muted Olive', colorHex: '#525B40', size: '30', stock: 6, priceKobo: 5200000 },
@@ -101,12 +164,19 @@ export const PRODUCTS: Product[] = [
       'Wipe clean with cool damp sponge',
       'Dry clean when necessary'
     ],
-    basePriceKobo: 14500000, // ₦145,000
+    basePriceKobo: 14500000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: true,
+    isCustomizable: false,
     images: [
-      { id: 'img-3-1', url: LOOK_EDITORIAL_IMG, alt: 'Heritage Trench Utility Overcoat in Muted Olive', isPrimary: true, order: 1 }
+      {
+        id: 'img-3-1',
+        url: '/media/look_editorial_1794392882898.jpg',
+        alt: 'Heritage Trench Utility Overcoat in Muted Olive',
+        isPrimary: true,
+        order: 1
+      }
     ],
     variants: [
       { id: 'var-3-s-olive', sku: 'DW-TRN-OLV-S', colorName: 'Muted Olive', colorHex: '#525B40', size: 'S', stock: 3, priceKobo: 14500000 },
@@ -132,12 +202,19 @@ export const PRODUCTS: Product[] = [
       'Clean with horsehair brush and neutral beeswax polish',
       'Always insert cedar shoe trees after wear'
     ],
-    basePriceKobo: 8800000, // ₦88,000
+    basePriceKobo: 8800000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: false,
+    isCustomizable: false,
     images: [
-      { id: 'img-4-1', url: PRODUCT_LOAFERS_IMG, alt: 'Polished Calfskin Penny Loafer in Ink Black', isPrimary: true, order: 1 }
+      {
+        id: 'img-4-1',
+        url: '/media/product_loafers_1794392884524.jpg',
+        alt: 'Polished Calfskin Penny Loafer in Ink Black',
+        isPrimary: true,
+        order: 1
+      }
     ],
     variants: [
       { id: 'var-4-41-black', sku: 'DW-LFR-BLK-41', colorName: 'Ink Black', colorHex: '#121110', size: 'EU 41', stock: 3, priceKobo: 8800000 },
@@ -164,14 +241,26 @@ export const PRODUCTS: Product[] = [
       'Machine wash cold on gentle cycle inside out',
       'Line dry in shade, warm steam on reverse'
     ],
-    basePriceKobo: 2600000, // ₦26,000
+    basePriceKobo: 2600000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: true,
     isCustomizable: true,
     images: [
-      { id: 'img-5-1', url: PRODUCT_TEE_IMG, alt: 'Mercerized Heavyweight Essential Tee on travertine stone', isPrimary: true, order: 1 },
-      { id: 'img-5-2', url: HERO_CAMPAIGN_IMG, alt: 'Mercerized Essential Tee layered under tailoring', isPrimary: false, order: 2 }
+      {
+        id: 'img-5-1',
+        url: '/media/product_tee_ivory_1796122517236.jpg',
+        alt: 'Mercerized Heavyweight Essential Tee on travertine stone',
+        isPrimary: true,
+        order: 1
+      },
+      {
+        id: 'img-5-2',
+        url: '/media/hero_campaign_1794392882734.jpg',
+        alt: 'Mercerized Essential Tee layered under tailoring',
+        isPrimary: false,
+        order: 2
+      }
     ],
     variants: [
       { id: 'var-5-s-white', sku: 'DW-TEE-WHT-S', colorName: 'Chalk White', colorHex: '#F6F4EF', size: 'S', stock: 12, priceKobo: 2600000 },
@@ -202,123 +291,29 @@ export const PRODUCTS: Product[] = [
       'Condition with organic leather balm twice a year',
       'Store upright in cotton dust bag'
     ],
-    basePriceKobo: 6800000, // ₦68,000
+    basePriceKobo: 6800000,
     isAvailable: true,
     isFeatured: true,
     isNewArrival: false,
+    isCustomizable: false,
     images: [
-      { id: 'img-6-1', url: PRODUCT_TOTE_IMG, alt: 'Sculpted Minimalist Leather Tote resting on travertine plinth', isPrimary: true, order: 1 },
-      { id: 'img-6-2', url: LOOK_EDITORIAL_IMG, alt: 'Sculpted Minimalist Leather Tote carried in lookbook', isPrimary: false, order: 2 }
+      {
+        id: 'img-6-1',
+        url: '/media/product_tote_onyx_1796122518189.jpg',
+        alt: 'Sculpted Minimalist Leather Tote resting on travertine plinth',
+        isPrimary: true,
+        order: 1
+      },
+      {
+        id: 'img-6-2',
+        url: '/media/look_editorial_1794392882898.jpg',
+        alt: 'Sculpted Minimalist Leather Tote carried in lookbook',
+        isPrimary: false,
+        order: 2
+      }
     ],
     variants: [
       { id: 'var-6-os-onyx', sku: 'DW-TOT-BLK-OS', colorName: 'Matte Onyx', colorHex: '#1A1918', size: 'One Size', stock: 5, priceKobo: 6800000 }
     ]
   }
 ];
-
-export const SIGNATURE_LOOK: Look = {
-  id: 'look-001',
-  slug: 'lagos-atelier-ensemble',
-  title: 'Look 01: The Lagos Atelier Ensemble',
-  subtitle: 'A study in fluid volume, structured outerwear, and sharp leather craft.',
-  description:
-    'Pairs the expansive drape of the Heritage Trench in Muted Olive with forward-pleated wool trousers and grounded by mirror-shine calfskin penny loafers.',
-  editorialImageUrl: LOOK_EDITORIAL_IMG,
-  pieces: [
-    {
-      id: 'piece-1',
-      product: PRODUCTS[2], // Heritage Trench
-      defaultVariantId: 'var-3-m-olive',
-      selectedVariantId: 'var-3-m-olive',
-      included: true,
-      isSoldOut: false
-    },
-    {
-      id: 'piece-2',
-      product: PRODUCTS[1], // Pleated Trousers
-      defaultVariantId: 'var-2-32-olive',
-      selectedVariantId: 'var-2-32-olive',
-      included: true,
-      isSoldOut: false
-    },
-    {
-      id: 'piece-3',
-      product: PRODUCTS[3], // Loafers
-      defaultVariantId: 'var-4-42-black',
-      selectedVariantId: 'var-4-42-black',
-      included: true,
-      isSoldOut: false
-    }
-  ]
-};
-
-export const INITIAL_CART_ITEMS = [
-  {
-    id: 'cart-item-1',
-    productId: PRODUCTS[0].id,
-    variantId: PRODUCTS[0].variants[1].id,
-    productName: PRODUCTS[0].name,
-    productImage: PRODUCTS[0].images[0].url,
-    colorName: PRODUCTS[0].variants[1].colorName,
-    size: PRODUCTS[0].variants[1].size,
-    unitPriceKobo: PRODUCTS[0].variants[1].priceKobo,
-    quantity: 1,
-    maxStock: PRODUCTS[0].variants[1].stock
-  }
-];
-
-export const INITIAL_SAVED_PRODUCT_IDS = ['prod-001', 'prod-005'];
-
-export const DEMO_ORDERS: Order[] = [
-  {
-    id: 'ord-8841',
-    orderReference: 'DW-2026-8841',
-    createdAt: '11 Nov 2026, 09:14 AM',
-    status: 'processing',
-    subtotalKobo: 13000000,
-    shippingKobo: 0,
-    totalKobo: 13000000,
-    itemCount: 2,
-    shippingAddress: {
-      fullName: 'Oluwaseun Diran',
-      street: '14 Alexander Avenue, Ikoyi',
-      city: 'Lagos',
-      state: 'Lagos State',
-      country: 'Nigeria',
-      phone: '+234 803 456 7890'
-    },
-    deliveryMethod: 'Ikoyi Atelier Studio Pickup',
-    paymentMethod: 'Demo Order Simulation (No real payment charged)',
-    items: [
-      {
-        id: 'ord-item-1',
-        productId: 'prod-001',
-        variantId: 'var-1-m-ivory',
-        productName: 'Atelier Double-Breasted Linen Blazer',
-        colorName: 'Warm Ivory',
-        size: 'M',
-        priceAtPurchaseKobo: 7800000,
-        quantity: 1,
-        subtotalKobo: 7800000,
-        image: PRODUCT_BLAZER_IMG
-      },
-      {
-        id: 'ord-item-2',
-        productId: 'prod-002',
-        variantId: 'var-2-32-charcoal',
-        productName: 'Pleated Wide-Leg Wool-Blend Trousers',
-        colorName: 'Deep Charcoal',
-        size: '32',
-        priceAtPurchaseKobo: 5200000,
-        quantity: 1,
-        subtotalKobo: 5200000,
-        image: PRODUCT_TROUSERS_IMG
-      }
-    ]
-  }
-];
-
-export const formatNaira = (kobo: number): string => {
-  const naira = Math.floor(kobo / 100);
-  return '₦' + naira.toLocaleString('en-NG');
-};

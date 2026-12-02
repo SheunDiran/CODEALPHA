@@ -1,24 +1,36 @@
-import React from 'react';
-import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Heart, Trash2, ShoppingBag, ArrowRight, AlertCircle } from 'lucide-react';
 import { Product, ScreenId } from '../../types/store';
-import { PRODUCTS, formatNaira } from '../../data/mockData';
+import { formatNaira } from '../../data/mockData';
 
 interface SavedItemsScreenProps {
+  products: Product[];
   savedProductIds: string[];
-  onRemoveSave: (productId: string) => void;
-  onMoveToBag: (product: Product) => void;
+  onRemoveSave: (productId: string) => Promise<void> | void;
+  onMoveToBag: (product: Product) => Promise<void> | void;
   onNavigate: (screen: ScreenId) => void;
   onSelectProduct: (product: Product) => void;
 }
 
 export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
+  products,
   savedProductIds,
   onRemoveSave,
   onMoveToBag,
   onNavigate,
   onSelectProduct
 }) => {
-  const savedProducts = PRODUCTS.filter((p) => savedProductIds.includes(p.id));
+  const [actionError, setActionError] = useState('');
+  const savedProducts = products.filter((p) => savedProductIds.includes(p.id));
+
+  const handleMove = async (product: Product) => {
+    setActionError('');
+    try {
+      await onMoveToBag(product);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to move item to bag.');
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
@@ -30,9 +42,16 @@ export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
           Saved Pieces <span className="tabular-nums text-2xl text-[var(--dw-text-muted)]">({savedProducts.length})</span>
         </h1>
         <p className="text-xs text-[var(--dw-text-muted)]">
-          Pieces held in your local wardrobe selection across visits.
+          Pieces saved to your wardrobe and synced with your store session.
         </p>
       </div>
+
+      {actionError && (
+        <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{actionError}</span>
+        </div>
+      )}
 
       {savedProducts.length === 0 ? (
         <div className="py-20 text-center space-y-5 border border-[var(--dw-border)] bg-[var(--dw-surface)] p-8 max-w-xl mx-auto">
@@ -100,7 +119,7 @@ export const SavedItemsScreen: React.FC<SavedItemsScreenProps> = ({
                 <div className="pt-3 border-t border-[var(--dw-border)] flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onMoveToBag(product)}
+                    onClick={() => void handleMove(product)}
                     className="flex-1 py-3 px-4 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.18em] font-semibold hover:opacity-90 flex items-center justify-center gap-2 transition-opacity"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />

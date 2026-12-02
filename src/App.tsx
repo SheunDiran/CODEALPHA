@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ScreenId,
   ThemeMode,
@@ -8,12 +8,22 @@ import {
   Order,
   TeeCustomization
 } from './types/store';
+import { PRODUCTS, DEMO_ORDERS } from './data/mockData';
 import {
-  PRODUCTS,
-  INITIAL_CART_ITEMS,
-  INITIAL_SAVED_PRODUCT_IDS,
-  DEMO_ORDERS
-} from './data/mockData';
+  fetchProductsApi,
+  fetchCartApi,
+  addToCartApi,
+  updateCartQuantityApi,
+  removeCartItemApi,
+  fetchSavedApi,
+  toggleSavedApi,
+  loginApi,
+  registerApi,
+  logoutApi,
+  placeOrderApi,
+  fetchOrdersApi,
+  setAuthToken
+} from './services/api';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -32,42 +42,28 @@ import { SavedItemsScreen } from './components/screens/SavedItemsScreen';
 import { BagScreen } from './components/screens/BagScreen';
 import { LoginScreen } from './components/screens/LoginScreen';
 import { RegisterScreen } from './components/screens/RegisterScreen';
-import { CheckoutScreen } from './components/screens/CheckoutScreen';
+import { CheckoutScreen, ShippingOption } from './components/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from './components/screens/OrderConfirmationScreen';
 import { OrderHistoryScreen } from './components/screens/OrderHistoryScreen';
 import { OrderDetailScreen } from './components/screens/OrderDetailScreen';
-
-function readStoredJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('home');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [focusSearchTrigger, setFocusSearchTrigger] = useState<number>(0);
 
-  const [selectedProduct, setSelectedProduct] = useState<Product>(PRODUCTS[0]);
-  const [orders, setOrders] = useState<Order[]>(() => readStoredJson('dw_orders', DEMO_ORDERS));
-  const [selectedOrder, setSelectedOrder] = useState<Order>(() => orders[0] || DEMO_ORDERS[0]);
-  const [cartItems, setCartItems] = useState<CartItem[]>(() =>
-    readStoredJson('dw_cart', INITIAL_CART_ITEMS)
-  );
-  const [savedProductIds, setSavedProductIds] = useState<string[]>(() =>
-    readStoredJson('dw_saved', INITIAL_SAVED_PRODUCT_IDS)
-  );
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [isCatalogLoading, setIsCatalogLoading] = useState<boolean>(true);
+  const [selectedProductId, setSelectedProductId] = useState<string>(PRODUCTS[0].id);
+
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [savedProductIds, setSavedProductIds] = useState<string[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<Order>(DEMO_ORDERS[0]);
 
   const [isBagDrawerOpen, setIsBagDrawerOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() =>
-    readStoredJson('dw_logged_in', false)
-  );
-  const [userEmail, setUserEmail] = useState<string>(() =>
-    readStoredJson('dw_user_email', '')
-  );
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [userEmail, setUserEmail] = useState<string>('');
   const [isFromCheckout, setIsFromCheckout] = useState(false);
 
   // Intro splash on initial visit per session (respecting prefers-reduced-motion)
@@ -106,228 +102,150 @@ export default function App() {
     }
   }, [themeMode]);
 
-  useEffect(() => {
+  const refreshStoreData = useCallback(async (authenticated: boolean) => {
+    setIsCatalogLoading(true);
     try {
-      localStorage.setItem('dw_cart', JSON.stringify(cartItems));
+      const [dbProducts, dbCart, dbSaved] = await Promise.all([
+        fetchProductsApi(),
+        fetchCartApi(),
+        fetchSavedApi()
+      ]);
+      if (dbProducts.length > 0) setProducts(dbProducts);
+      setCartItems(dbCart);
+      setSavedProductIds(dbSaved);
+
+      if (authenticated) {
+        const dbOrders = await fetchOrdersApi();
+        setOrders(dbOrders);
+        if (dbOrders[0]) setSelectedOrder(dbOrders[0]);
+      }
     } catch {
-      // Ignore storage failures
+      // Retain graceful fallback if API temporarily unavailable
+    } finally {
+      setIsCatalogLoading(false);
     }
-  }, [cartItems]);
+  }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('dw_saved', JSON.stringify(savedProductIds));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [savedProductIds]);
+    void refreshStoreData(false);
+  }, [refreshStoreData]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('dw_orders', JSON.stringify(orders));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [orders]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('dw_logged_in', JSON.stringify(isLoggedIn));
-      localStorage.setItem('dw_user_email', JSON.stringify(userEmail));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [isLoggedIn, userEmail]);
+  const selectedProduct =
+    products.find((p) => p.id === selectedProductId) || products[0] || PRODUCTS[0];
 
   const handleToggleTheme = () => {
     setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const handleSelectProduct = (product: Product) => {
-    setSelectedProduct(product);
+    setSelectedProductId(product.id);
     setCurrentScreen('pdp');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAddToCart = (
+  const handleAddToCart = async (
     variant: ProductVariant,
-    product: Product,
+    _product: Product,
     quantity: number = 1
   ) => {
-    setCartItems((prev) => {
-      const existing = prev.find(
-        (item) => item.variantId === variant.id && !item.customization
-      );
-      if (existing) {
-        return prev.map((item) =>
-          item.id === existing.id
-            ? { ...item, quantity: Math.min(item.maxStock, item.quantity + quantity) }
-            : item
-        );
-      }
-      return [
-        ...prev,
-        {
-          id: `cart-${Date.now()}-${variant.id}`,
-          productId: product.id,
-          variantId: variant.id,
-          productName: product.name,
-          productImage: product.images[0]?.url,
-          colorName: variant.colorName,
-          size: variant.size,
-          unitPriceKobo: variant.priceKobo,
-          quantity: Math.min(variant.stock, quantity),
-          maxStock: variant.stock
-        }
-      ];
-    });
+    const updatedCart = await addToCartApi([{ variantId: variant.id, quantity }]);
+    setCartItems(updatedCart);
     setIsBagDrawerOpen(true);
   };
 
-  const handleAddCustomTee = (
-    product: Product,
+  const handleAddCustomTee = async (
+    _product: Product,
     variant: ProductVariant,
     customization?: TeeCustomization
   ) => {
-    const unitPriceKobo =
-      variant.priceKobo + (customization ? customization.extraFeeKobo : 0);
-
-    setCartItems((prev) => [
-      ...prev,
-      {
-        id: `custom-${Date.now()}-${variant.id}`,
-        productId: product.id,
-        variantId: variant.id,
-        productName: customization ? `${product.name} (Custom)` : product.name,
-        productImage: product.images[0]?.url,
-        colorName: variant.colorName,
-        size: variant.size,
-        unitPriceKobo,
-        quantity: 1,
-        maxStock: variant.stock,
-        customization
-      }
+    const updatedCart = await addToCartApi([
+      { variantId: variant.id, quantity: 1, customization }
     ]);
+    setCartItems(updatedCart);
     setIsBagDrawerOpen(true);
   };
 
-  const handleAddBundleToBag = (
+  const handleAddBundleToBag = async (
     itemsToAdd: { product: Product; variant: ProductVariant }[]
   ) => {
-    setCartItems((prev) => {
-      const updated = [...prev];
-      itemsToAdd.forEach(({ product, variant }) => {
-        const existingIndex = updated.findIndex(
-          (i) => i.variantId === variant.id && !i.customization
-        );
-        if (existingIndex >= 0) {
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: Math.min(
-              updated[existingIndex].maxStock,
-              updated[existingIndex].quantity + 1
-            )
-          };
-        } else {
-          updated.push({
-            id: `bundle-${Date.now()}-${variant.id}`,
-            productId: product.id,
-            variantId: variant.id,
-            productName: product.name,
-            productImage: product.images[0]?.url,
-            colorName: variant.colorName,
-            size: variant.size,
-            unitPriceKobo: variant.priceKobo,
-            quantity: 1,
-            maxStock: variant.stock
-          });
-        }
-      });
-      return updated;
-    });
+    if (itemsToAdd.length === 0) return;
+    const updatedCart = await addToCartApi(
+      itemsToAdd.map(({ variant }) => ({ variantId: variant.id, quantity: 1 }))
+    );
+    setCartItems(updatedCart);
     setIsBagDrawerOpen(true);
   };
 
-  const handleUpdateQuantity = (cartItemId: string, newQuantity: number) => {
+  const handleUpdateQuantity = async (cartItemId: string, newQuantity: number) => {
     if (newQuantity <= 0) {
-      handleRemoveCartItem(cartItemId);
+      await handleRemoveCartItem(cartItemId);
       return;
     }
-    setCartItems((prev) =>
-      prev.map((item) => (item.id === cartItemId ? { ...item, quantity: newQuantity } : item))
-    );
+    const updatedCart = await updateCartQuantityApi(cartItemId, newQuantity);
+    setCartItems(updatedCart);
   };
 
-  const handleRemoveCartItem = (cartItemId: string) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== cartItemId));
+  const handleRemoveCartItem = async (cartItemId: string) => {
+    const updatedCart = await removeCartItemApi(cartItemId);
+    setCartItems(updatedCart);
   };
 
-  const handleToggleSave = (productId: string) => {
-    setSavedProductIds((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId]
-    );
+  const handleToggleSave = async (productId: string) => {
+    const updatedSaved = await toggleSavedApi(productId);
+    setSavedProductIds(updatedSaved);
   };
 
-  const handleMoveToBag = (product: Product) => {
+  const handleMoveToBag = async (product: Product) => {
     const defaultVar = product.variants.find((v) => v.stock > 0) || product.variants[0];
     if (defaultVar) {
-      handleAddToCart(defaultVar, product, 1);
+      await handleAddToCart(defaultVar, product, 1);
     }
-    handleToggleSave(product.id);
+    await handleToggleSave(product.id);
   };
 
-  const handlePlaceOrder = (orderData: any) => {
-    const newRef = `DW-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newOrder: Order = {
-      id: `ord-${Date.now()}`,
-      orderReference: newRef,
-      createdAt: new Date().toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      }),
-      status: 'processing',
-      subtotalKobo: orderData.subtotalKobo,
-      shippingKobo: orderData.shippingKobo,
-      totalKobo: orderData.totalKobo,
-      itemCount: orderData.items.reduce((acc: number, it: CartItem) => acc + it.quantity, 0),
-      items: orderData.items.map((it: CartItem) => ({
-        id: `snap-${it.id}`,
-        productId: it.productId,
+  const handlePlaceOrder = async (orderData: {
+    fullName: string;
+    email: string;
+    street: string;
+    city: string;
+    stateName: string;
+    phone: string;
+    shippingOption: ShippingOption;
+    idempotencyKey: string;
+  }) => {
+    const newOrder = await placeOrderApi({
+      ...orderData,
+      items: cartItems.map((it) => ({
         variantId: it.variantId,
-        productName: it.productName,
-        colorName: it.colorName,
-        size: it.size,
-        priceAtPurchaseKobo: it.unitPriceKobo,
         quantity: it.quantity,
-        subtotalKobo: it.unitPriceKobo * it.quantity,
-        image: it.productImage,
         customization: it.customization
-      })),
-      shippingAddress: {
-        fullName: orderData.fullName,
-        street: orderData.street,
-        city: orderData.city,
-        state: orderData.stateName,
-        country: 'Nigeria',
-        phone: orderData.phone
-      },
-      deliveryMethod: orderData.shippingMethod,
-      paymentMethod: orderData.paymentMethod
-    };
+      }))
+    });
 
-    setOrders((prev) => [newOrder, ...prev]);
+    setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== newOrder.id)]);
     setSelectedOrder(newOrder);
     setCartItems([]);
+
+    // Refresh products from SQLite so decremented stock updates immediately in UI
+    try {
+      const refreshedProducts = await fetchProductsApi();
+      if (refreshedProducts.length > 0) setProducts(refreshedProducts);
+    } catch {
+      // Ignore secondary refresh error
+    }
+
     setCurrentScreen('confirmation');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLoginSuccess = (email: string) => {
+  const handleLoginSuccess = async (email: string, password: string) => {
+    const res = await loginApi({ email, password });
+    setAuthToken(res.token);
     setIsLoggedIn(true);
-    setUserEmail(email);
+    setUserEmail(res.user.email);
+
+    await refreshStoreData(true);
+
     if (isFromCheckout) {
       setIsFromCheckout(false);
       setCurrentScreen('checkout');
@@ -337,9 +255,35 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleRegisterSuccess = (email: string) => {
+  const handleRegisterSuccess = async (payload: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => {
+    const res = await registerApi(payload);
+    setAuthToken(res.token);
     setIsLoggedIn(true);
-    setUserEmail(email);
+    setUserEmail(res.user.email);
+
+    await refreshStoreData(true);
+
+    if (isFromCheckout) {
+      setIsFromCheckout(false);
+      setCurrentScreen('checkout');
+    } else {
+      setCurrentScreen('home');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLogout = async () => {
+    await logoutApi();
+    setIsLoggedIn(false);
+    setUserEmail('');
+    setOrders([]);
+    await refreshStoreData(false);
     setCurrentScreen('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -380,6 +324,7 @@ export default function App() {
       case 'home':
         return (
           <HomeScreen
+            products={products}
             onNavigate={handleNavigate}
             onSelectCategory={setSelectedCategory}
             onSelectProduct={handleSelectProduct}
@@ -390,6 +335,8 @@ export default function App() {
       case 'shop':
         return (
           <ShopScreen
+            products={products}
+            isLoading={isCatalogLoading}
             onSelectProduct={handleSelectProduct}
             savedProductIds={savedProductIds}
             onToggleSave={handleToggleSave}
@@ -413,6 +360,7 @@ export default function App() {
       case 'look':
         return (
           <ShopTheLookScreen
+            products={products}
             onAddBundleToBag={handleAddBundleToBag}
             onNavigate={handleNavigate}
           />
@@ -420,6 +368,7 @@ export default function App() {
       case 'custom':
         return (
           <CustomTeeScreen
+            products={products}
             onBack={() => handleNavigate('shop')}
             onAddCustomTee={handleAddCustomTee}
           />
@@ -427,6 +376,7 @@ export default function App() {
       case 'saved':
         return (
           <SavedItemsScreen
+            products={products}
             savedProductIds={savedProductIds}
             onRemoveSave={handleToggleSave}
             onMoveToBag={handleMoveToBag}
@@ -484,6 +434,7 @@ export default function App() {
         return (
           <OrderHistoryScreen
             orders={orders}
+            isLoggedIn={isLoggedIn}
             onSelectOrder={setSelectedOrder}
             onNavigate={handleNavigate}
           />
@@ -498,6 +449,7 @@ export default function App() {
       default:
         return (
           <HomeScreen
+            products={products}
             onNavigate={handleNavigate}
             onSelectCategory={setSelectedCategory}
             onSelectProduct={handleSelectProduct}
@@ -520,6 +472,8 @@ export default function App() {
         savedCount={savedProductIds.length}
         onOpenBag={() => setIsBagDrawerOpen(true)}
         isLoggedIn={isLoggedIn}
+        userEmail={userEmail}
+        onLogout={handleLogout}
         themeMode={themeMode}
         onToggleTheme={handleToggleTheme}
         onReplayIntro={() => {

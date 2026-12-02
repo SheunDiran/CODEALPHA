@@ -1,15 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { Check, ArrowLeft, ShoppingBag, RotateCcw } from 'lucide-react';
+import { Check, ArrowLeft, ShoppingBag, RotateCcw, AlertCircle } from 'lucide-react';
 import { Product, ProductVariant, TeeCustomization } from '../../types/store';
-import { PRODUCTS, formatNaira } from '../../data/mockData';
+import { formatNaira } from '../../data/mockData';
 
 interface CustomTeeScreenProps {
+  products: Product[];
   onBack: () => void;
   onAddCustomTee: (
     product: Product,
     variant: ProductVariant,
     customization?: TeeCustomization
-  ) => void;
+  ) => Promise<void> | void;
 }
 
 const PERSONALIZATION_FEE_KOBO = 450000; // ₦4,500 when custom text is added
@@ -28,10 +29,11 @@ const PLACEMENTS: { id: TeeCustomization['placement']; label: string; view: 'fro
 ];
 
 export const CustomTeeScreen: React.FC<CustomTeeScreenProps> = ({
+  products,
   onBack,
   onAddCustomTee
 }) => {
-  const teeProduct = PRODUCTS.find((p) => p.id === 'prod-005') || PRODUCTS[0];
+  const teeProduct = products.find((p) => p.id === 'prod-005') || products[0];
 
   const [selectedColorName, setSelectedColorName] = useState<string>('Chalk White');
   const [selectedSize, setSelectedSize] = useState<string>('M');
@@ -41,6 +43,7 @@ export const CustomTeeScreen: React.FC<CustomTeeScreenProps> = ({
   const [inkTone, setInkTone] = useState(INK_TONES[0]);
   const [viewSide, setViewSide] = useState<'front' | 'back'>('front');
   const [addedToast, setAddedToast] = useState(false);
+  const [cartError, setCartError] = useState('');
 
   const uniqueColors = Array.from(new Set(teeProduct.variants.map((v) => v.colorName)));
   const availableVariantsForColor = teeProduct.variants.filter(
@@ -93,8 +96,9 @@ export const CustomTeeScreen: React.FC<CustomTeeScreenProps> = ({
     setViewSide('front');
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!activeVariant || activeVariant.stock <= 0) return;
+    setCartError('');
 
     const customization: TeeCustomization | undefined = hasPersonalization
       ? {
@@ -107,9 +111,13 @@ export const CustomTeeScreen: React.FC<CustomTeeScreenProps> = ({
         }
       : undefined;
 
-    onAddCustomTee(teeProduct, activeVariant, customization);
-    setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 3000);
+    try {
+      await onAddCustomTee(teeProduct, activeVariant, customization);
+      setAddedToast(true);
+      setTimeout(() => setAddedToast(false), 3000);
+    } catch (err) {
+      setCartError(err instanceof Error ? err.message : 'Unable to add personalized tee.');
+    }
   };
 
   // Determine preview text positioning inside tee silhouette
@@ -498,6 +506,13 @@ export const CustomTeeScreen: React.FC<CustomTeeScreenProps> = ({
               <div className="p-3.5 bg-[var(--dw-surface-subtle)] border-l-2 border-[var(--dw-accent)] text-xs flex items-center gap-2 text-[var(--dw-text)]">
                 <Check className="w-4 h-4 text-[var(--dw-accent)] shrink-0" />
                 <span>Added your custom {selectedColorName} tee ({activeVariant?.size}) to bag.</span>
+              </div>
+            )}
+
+            {cartError && (
+              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{cartError}</span>
               </div>
             )}
           </div>

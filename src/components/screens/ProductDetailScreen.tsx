@@ -18,7 +18,7 @@ import { formatNaira } from '../../data/mockData';
 interface ProductDetailScreenProps {
   product: Product;
   onBack: () => void;
-  onAddToCart: (variant: ProductVariant, product: Product, quantity?: number) => void;
+  onAddToCart: (variant: ProductVariant, product: Product, quantity?: number) => Promise<void> | void;
   isSaved: boolean;
   onToggleSave: (productId: string) => void;
   onNavigateToLook: () => void;
@@ -41,6 +41,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
+  const [cartError, setCartError] = useState('');
 
   // Reset selections when navigating to a different product
   useEffect(() => {
@@ -49,6 +50,7 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({
     setSelectedVariantId(firstInStock?.id);
     setQuantity(1);
     setAddedToast(false);
+    setCartError('');
   }, [product.id]);
 
   const selectedVariant =
@@ -81,11 +83,16 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({
     if (matchingVariant) setSelectedVariantId(matchingVariant.id);
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (isOutOfStock || !selectedVariant) return;
-    onAddToCart(selectedVariant, product, quantity);
-    setAddedToast(true);
-    setTimeout(() => setAddedToast(false), 2800);
+    setCartError('');
+    try {
+      await onAddToCart(selectedVariant, product, quantity);
+      setAddedToast(true);
+      setTimeout(() => setAddedToast(false), 2800);
+    } catch (err) {
+      setCartError(err instanceof Error ? err.message : 'Unable to add item to bag.');
+    }
   };
 
   return (
@@ -344,6 +351,13 @@ export const ProductDetailScreen: React.FC<ProductDetailScreenProps> = ({
                 <span>
                   Added {quantity} &times; {product.name} ({selectedVariant?.size}) to your bag.
                 </span>
+              </div>
+            )}
+
+            {cartError && (
+              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{cartError}</span>
               </div>
             )}
 

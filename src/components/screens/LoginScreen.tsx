@@ -3,7 +3,7 @@ import { ArrowRight, UserCheck, AlertCircle } from 'lucide-react';
 import { ScreenId } from '../../types/store';
 
 interface LoginScreenProps {
-  onLoginSuccess: (email: string) => void;
+  onLoginSuccess: (email: string, password: string) => Promise<void>;
   onNavigate: (screen: ScreenId) => void;
   isFromCheckout: boolean;
 }
@@ -16,14 +16,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
       setErrorMessage('Please enter both your email address and password.');
       return;
     }
-    onLoginSuccess(email.trim());
+
+    setErrorMessage('');
+    setIsSubmitting(true);
+    try {
+      await onLoginSuccess(email.trim(), password);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleQuickFillDemo = () => {
@@ -102,9 +112,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
         <button
           type="submit"
-          className="w-full py-3.5 px-4 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+          disabled={isSubmitting}
+          className="w-full py-3.5 px-4 bg-[var(--dw-text)] text-[var(--dw-bg)] text-[11px] uppercase tracking-[0.2em] font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity flex items-center justify-center gap-2"
         >
-          <span>Sign In</span>
+          <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
 

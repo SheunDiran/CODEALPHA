@@ -1,6 +1,6 @@
 {
   "name": "Diran Wears",
-  "description": "Editorial fashion store with interactive mobile & desktop wireframe, Shop the Look signature bundle, checkout recovery states, route map, data model, and API specs.",
+  "description": "Contemporary editorial fashion storefront powered by Express.js and SQLite with product variants, shopping bag persistence, custom tee studio, authentication, and transactional order processing.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

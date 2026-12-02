@@ -1,19 +1,27 @@
 import React, { useState, useMemo } from 'react';
 import { Check, AlertTriangle, ShoppingBag } from 'lucide-react';
-import { LookPiece, ProductVariant, ScreenId } from '../../types/store';
+import { LookPiece, Product, ProductVariant, ScreenId } from '../../types/store';
 import { SIGNATURE_LOOK, formatNaira } from '../../data/mockData';
 
 interface ShopTheLookScreenProps {
-  onAddBundleToBag: (items: { product: any; variant: ProductVariant }[]) => void;
+  products: Product[];
+  onAddBundleToBag: (items: { product: Product; variant: ProductVariant }[]) => Promise<void> | void;
   onNavigate: (screen: ScreenId) => void;
 }
 
 export const ShopTheLookScreen: React.FC<ShopTheLookScreenProps> = ({
+  products,
   onAddBundleToBag
 }) => {
-  const [pieces, setPieces] = useState<LookPiece[]>(SIGNATURE_LOOK.pieces);
+  const [pieces, setPieces] = useState<LookPiece[]>(() =>
+    SIGNATURE_LOOK.pieces.map((piece) => ({
+      ...piece,
+      product: products.find((p) => p.id === piece.product.id) || piece.product
+    }))
+  );
   const [unavailablePieceId, setUnavailablePieceId] = useState<string | null>(null);
   const [bundleAddedToast, setBundleAddedToast] = useState(false);
+  const [bundleError, setBundleError] = useState('');
 
   const handleTogglePiece = (pieceId: string) => {
     setPieces((prev) =>
@@ -49,7 +57,7 @@ export const ShopTheLookScreen: React.FC<ShopTheLookScreenProps> = ({
     return { totalKobo: total, includedPiecesCount: count, hasUnavailablePiece: unavailable };
   }, [pieces, unavailablePieceId]);
 
-  const handleAddBundle = () => {
+  const handleAddBundle = async () => {
     const validItemsToAdd = pieces
       .filter((p) => p.included && unavailablePieceId !== p.id)
       .map((p) => {
@@ -59,9 +67,14 @@ export const ShopTheLookScreen: React.FC<ShopTheLookScreenProps> = ({
       });
 
     if (validItemsToAdd.length > 0) {
-      onAddBundleToBag(validItemsToAdd);
-      setBundleAddedToast(true);
-      setTimeout(() => setBundleAddedToast(false), 3000);
+      setBundleError('');
+      try {
+        await onAddBundleToBag(validItemsToAdd);
+        setBundleAddedToast(true);
+        setTimeout(() => setBundleAddedToast(false), 3000);
+      } catch (err) {
+        setBundleError(err instanceof Error ? err.message : 'Unable to add ensemble to bag.');
+      }
     }
   };
 
@@ -271,6 +284,13 @@ export const ShopTheLookScreen: React.FC<ShopTheLookScreenProps> = ({
               <div className="p-3.5 bg-[var(--dw-surface-subtle)] border-l-2 border-[var(--dw-accent)] text-xs flex items-center gap-2 text-[var(--dw-text)]">
                 <Check className="w-4 h-4 text-[var(--dw-accent)] shrink-0" />
                 <span>Added {includedPiecesCount} pieces from The Lagos Atelier Ensemble to your bag.</span>
+              </div>
+            )}
+
+            {bundleError && (
+              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{bundleError}</span>
               </div>
             )}
           </div>

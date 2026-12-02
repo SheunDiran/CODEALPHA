@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
-import { Check, ArrowRight, Lock, RefreshCw, ShoppingBag } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Check, ArrowRight, Lock, RefreshCw, ShoppingBag, AlertCircle } from 'lucide-react';
 import { CartItem, ScreenId } from '../../types/store';
 import { formatNaira } from '../../data/mockData';
 
+export type ShippingOption = 'pickup' | 'express' | 'standard';
+
 interface CheckoutScreenProps {
   items: CartItem[];
-  onPlaceOrder: (orderData: any) => void;
+  onPlaceOrder: (orderData: {
+    fullName: string;
+    email: string;
+    street: string;
+    city: string;
+    stateName: string;
+    phone: string;
+    shippingOption: ShippingOption;
+    idempotencyKey: string;
+  }) => Promise<void>;
   onNavigate: (screen: ScreenId) => void;
   onOpenAuthFromCheckout: () => void;
   isLoggedIn: boolean;
   userEmail: string;
 }
-
-type ShippingOption = 'pickup' | 'express' | 'standard';
 
 export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   items,
@@ -33,6 +42,8 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
   const [shippingMethod, setShippingMethod] = useState<ShippingOption>('pickup');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const idempotencyKeyRef = useRef<string>(`chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
 
   const subtotalKobo = items.reduce((acc, item) => acc + item.unitPriceKobo * item.quantity, 0);
   const qualifiesFreeCourier = subtotalKobo >= 10000000;
@@ -55,27 +66,32 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
       ? 'Lagos Priority Atelier Courier (1–2 Days)'
       : 'Nationwide Express Air Cargo (2–4 Days)';
 
-  const handleAuthorizeDemoPayment = () => {
-    if (items.length === 0) return;
+  const handleAuthorizeDemoPayment = async () => {
+    if (items.length === 0 || isSubmitting) return;
+    setErrorMessage('');
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      onPlaceOrder({
-        fullName,
-        email,
-        street: shippingMethod === 'pickup' ? '14 Alexander Avenue, Ikoyi (Studio Pickup)' : street,
-        city,
-        stateName,
-        phone,
-        shippingMethod: deliveryLabel,
-        paymentMethod: 'Demo Order Simulation (No real payment charged)',
-        subtotalKobo,
-        shippingKobo,
-        totalKobo,
-        items
+    try {
+      await onPlaceOrder({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        street: street.trim(),
+        city: city.trim(),
+        stateName: stateName.trim(),
+        phone: phone.trim(),
+        shippingOption: shippingMethod,
+        idempotencyKey: idempotencyKeyRef.current
       });
-    }, 900);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Unable to complete your order. Please verify your bag and try again.'
+      );
+      idempotencyKeyRef.current = `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (items.length === 0) {
@@ -99,7 +115,6 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
-      {/* Header & Stepper */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--dw-border)] pb-6">
         <div>
           <span className="text-[11px] uppercase tracking-[0.24em] text-[var(--dw-accent)]">
@@ -134,8 +149,14 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
         </div>
       </div>
 
+      {errorMessage && (
+        <div className="p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2.5">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left: Steps */}
         <div className="lg:col-span-7 space-y-6">
           {step === 1 && (
             <div className="bg-[var(--dw-surface)] p-6 sm:p-8 border border-[var(--dw-border)] space-y-5">
@@ -167,6 +188,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
+                    required
                     className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] p-3 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
                   />
                 </div>
@@ -178,6 +200,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    required
                     className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] p-3 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
                   />
                 </div>
@@ -191,6 +214,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                   type="text"
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
+                  required
                   className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] p-3 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
                 />
               </div>
@@ -204,6 +228,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
+                    required
                     className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] p-3 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
                   />
                 </div>
@@ -230,6 +255,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    required
                     className="w-full bg-[var(--dw-bg)] border border-[var(--dw-border)] p-3 text-xs text-[var(--dw-text)] focus:outline-none focus:border-[var(--dw-accent)]"
                   />
                 </div>
@@ -339,7 +365,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
                   <span>Demo Order Mode — No Real Payment Processed</span>
                 </div>
                 <p className="text-xs text-[var(--dw-text-muted)] leading-relaxed">
-                  No card details or live financial charges are collected on this storefront preview. Placing this order records a persistent local order receipt and tracking view.
+                  No card details or live financial charges are collected on this storefront demonstration. Submitting verifies stock and calculates all Naira totals on the server before persisting your order to the database.
                 </p>
               </div>
 
@@ -396,7 +422,6 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
           )}
         </div>
 
-        {/* Right: Order Summary */}
         <div className="lg:col-span-5 bg-[var(--dw-surface)] p-6 sm:p-8 border border-[var(--dw-border)] space-y-6 lg:sticky lg:top-24">
           <h2 className="font-serif text-2xl text-[var(--dw-text)] pb-3 border-b border-[var(--dw-border)]">
             Pieces ({items.reduce((acc, i) => acc + i.quantity, 0)})

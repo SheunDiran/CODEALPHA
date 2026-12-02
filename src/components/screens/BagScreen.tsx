@@ -159,7 +159,7 @@ export const BagScreen: React.FC<BagScreenProps> = ({
               <strong className="text-[var(--dw-text)] font-medium block mb-1">
                 Ikoyi Atelier Pickup &amp; Continuity
               </strong>
-              Your bag is preserved locally in your browser. Complimentary Ikoyi showroom pickup can be selected during checkout regardless of order total.
+              Your bag is synced with our store database across visits. Complimentary Ikoyi showroom pickup can be selected during checkout regardless of order total.
             </div>
           </div>
 
